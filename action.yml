@@ -1,0 +1,38 @@
+name: "Claude Review Agent"
+description: "AI code review for pull requests: finds real bugs and comments inline, powered by Claude."
+author: "review-agent contributors"
+branding:
+  icon: "eye"
+  color: "orange"
+
+inputs:
+  anthropic_api_key:
+    description: "Anthropic API key. Store it as a repository secret."
+    required: true
+  github_token:
+    description: "Token used to read the PR and post the review."
+    required: false
+    default: ${{ github.token }}
+  model:
+    description: "Claude model id. Overrides the config file."
+    required: false
+  effort:
+    description: "Effort level: low | medium | high | xhigh. Overrides the config file."
+    required: false
+  max_findings:
+    description: "Maximum number of findings to post. Overrides the config file."
+    required: false
+  config_path:
+    description: "Path to the config file in the reviewed repository."
+    required: false
+    default: ".review-agent.yml"
+
+outputs:
+  findings_count:
+    description: "Number of findings posted."
+  review_url:
+    description: "URL of the posted review, if any."
+
+runs:
+  using: "node24"
+  main: "dist/index.js"

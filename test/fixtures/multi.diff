@@ -1,0 +1,85 @@
+diff --git a/added.ts b/added.ts
+new file mode 100644
+index 0000000..fb28d7d
+--- /dev/null
++++ b/added.ts
+@@ -0,0 +1,3 @@
++brand
++new
++file
+diff --git "a/caf\303\251.txt" "b/caf\303\251.txt"
+index b680253..e094993 100644
+--- "a/caf\303\251.txt"
++++ "b/caf\303\251.txt"
+@@ -1 +1,2 @@
+ z
++w
+diff --git a/crlf.txt b/crlf.txt
+index e1587ff..103b2f6 100644
+--- a/crlf.txt
++++ b/crlf.txt
+@@ -1,3 +1,3 @@
+ one
+-two
++TWO
+ three
+diff --git a/gone.txt b/gone.txt
+deleted file mode 100644
+index f4dc545..0000000
+--- a/gone.txt
++++ /dev/null
+@@ -1,2 +0,0 @@
+-keep
+-remove me
+diff --git a/img.png b/img.png
+index d0463d4..2ee55da 100644
+Binary files a/img.png and b/img.png differ
+diff --git a/mod.txt b/mod.txt
+index 01f84f8..f59170e 100644
+--- a/mod.txt
++++ b/mod.txt
+@@ -1,10 +1,12 @@
+ l1
+ l2
+-l3
++l3 changed
+ l4
+ l5
+ l6
+ l7
+-l8
++l8a
++l8b
++l8c
+ l9
+ l10
+diff --git a/old-name.txt b/new-name.txt
+similarity index 83%
+rename from old-name.txt
+rename to new-name.txt
+index 0fdf397..72ce94f 100644
+--- a/old-name.txt
++++ b/new-name.txt
+@@ -1,6 +1,6 @@
+ a
+ b
+-c
++C
+ d
+ e
+ f
+diff --git a/nonl.txt b/nonl.txt
+index 1b32298..66455a1 100644
+--- a/nonl.txt
++++ b/nonl.txt
+@@ -1,2 +1,3 @@
+ x
+-y
+\ No newline at end of file
++y
++z
+\ No newline at end of file
+diff --git a/with space.txt b/with space 2.txt
+similarity index 100%
+rename from with space.txt
+rename to with space 2.txt

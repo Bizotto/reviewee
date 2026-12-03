@@ -1,0 +1,13 @@
+diff --git a/src/orders.ts b/src/orders.ts
+index 6795756..6073f72 100644
+--- a/src/orders.ts
++++ b/src/orders.ts
+@@ -5,7 +5,7 @@ export async function archiveExpiredOrders(db: Db, now: number): Promise<number>
+   let archived = 0;
+   for (const order of orders) {
+     if (order.expiresAt < now) {
+-      await db.update("orders", order.id, { status: "archived" });
++      db.update("orders", order.id, { status: "archived" });
+       archived++;
+     }
+   }

@@ -1,0 +1,84 @@
+import type { AgentResult, Finding, Language, Severity } from "./types.js";
+
+type Category = Finding["category"];
+type PartialStatus = Exclude<AgentResult["status"], "complete">;
+
+export interface Messages {
+  severity: Record<Severity, string>;
+  category: Record<Category, string>;
+  likely: string;
+  failureScenario: string;
+  suggestion: string;
+  title: string;
+  noIssues: (files: number) => string;
+  foundCount: (n: number) => string;
+  outsideDiffHeading: string;
+  skippedHeading: (n: number) => string;
+  partialWarning: Record<PartialStatus, string>;
+  incrementalNote: (sha7: string) => string;
+  footer: (model: string, requests: number, costUsd: number, seconds: number) => string;
+}
+
+const usd = (n: number) => `~$${n.toFixed(2)}`;
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+export const messages: Record<Language, Messages> = {
+  "pt-BR": {
+    severity: { critical: "crítico", high: "alto", medium: "médio", low: "baixo" },
+    category: {
+      bug: "bug",
+      security: "segurança",
+      performance: "desempenho",
+      concurrency: "concorrência",
+      "api-misuse": "uso incorreto de API",
+      "data-loss": "perda de dados",
+    },
+    likely: "provável",
+    failureScenario: "Cenário de falha",
+    suggestion: "Sugestão",
+    title: "Claude Review",
+    noIssues: (n) => `Nenhum problema encontrado em ${n} ${plural(n, "arquivo", "arquivos")}.`,
+    foundCount: (n) => `${n} ${plural(n, "problema encontrado", "problemas encontrados")}`,
+    outsideDiffHeading: "Achados fora das linhas do diff",
+    skippedHeading: (n) => `${n} ${plural(n, "arquivo ignorado", "arquivos ignorados")}`,
+    partialWarning: {
+      max_turns:
+        "A revisão foi interrompida ao atingir o limite de turnos e pode estar incompleta.",
+      max_tokens:
+        "A revisão foi interrompida ao atingir o limite de tokens e pode estar incompleta.",
+      refusal: "O modelo recusou continuar a revisão, então o resultado é parcial.",
+      error: "Ocorreu um erro durante a revisão, então o resultado é parcial.",
+    },
+    incrementalNote: (sha) => `Revisei apenas as mudanças desde ${sha}.`,
+    footer: (model, req, cost, s) =>
+      `${model} · ${req} ${plural(req, "requisição", "requisições")} · ${usd(cost)} · ${Math.round(s)}s`,
+  },
+  en: {
+    severity: { critical: "critical", high: "high", medium: "medium", low: "low" },
+    category: {
+      bug: "bug",
+      security: "security",
+      performance: "performance",
+      concurrency: "concurrency",
+      "api-misuse": "API misuse",
+      "data-loss": "data loss",
+    },
+    likely: "likely",
+    failureScenario: "Failure scenario",
+    suggestion: "Suggestion",
+    title: "Claude Review",
+    noIssues: (n) => `No issues found in ${n} ${plural(n, "file", "files")}.`,
+    foundCount: (n) => `${n} ${plural(n, "issue found", "issues found")}`,
+    outsideDiffHeading: "Findings outside the diff lines",
+    skippedHeading: (n) => `${n} ${plural(n, "file skipped", "files skipped")}`,
+    partialWarning: {
+      max_turns: "The review stopped at the turn limit and may be incomplete.",
+      max_tokens: "The review stopped at the token limit and may be incomplete.",
+      refusal: "The model declined to continue the review, so the result is partial.",
+      error: "An error occurred during the review, so the result is partial.",
+    },
+    incrementalNote: (sha) => `Reviewed only the changes since ${sha}.`,
+    footer: (model, req, cost, s) =>
+      `${model} · ${req} ${plural(req, "request", "requests")} · ${usd(cost)} · ${Math.round(s)}s`,
+  },
+};

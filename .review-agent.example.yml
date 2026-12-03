@@ -1,0 +1,23 @@
+# Copy to .review-agent.yml in the repository being reviewed.
+# The file is read from the PR's BASE commit, so a PR cannot change its own review rules.
+# Every key is optional; these are the defaults.
+
+model: claude-opus-5-5
+effort: high # low | medium | high | xhigh | max
+language: pt-BR # pt-BR | en
+max_findings: 10
+min_severity: medium # critical | high | medium | low
+max_diff_lines: 3000 # above this, only the riskiest files are reviewed
+max_turns: 40 # max API requests per review
+quiet_when_clean: false # true = post nothing when no issues are found
+
+ignore: # on top of built-in ignores (lockfiles, dist, vendor, ...)
+  - "**/*.generated.ts"
+
+gate:
+  mode: warn # off | warn (annotation, check stays green) | fail (check fails)
+  min_severity: high
+
+instructions: |
+  Repo-specific notes for the reviewer, e.g.:
+  All DB writes must go through the transaction helper in src/db/tx.ts.

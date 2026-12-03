@@ -1,0 +1,8 @@
+{
+  "title": "Simplify user search query",
+  "description": "Inlines the search term into the SQL string.",
+  "language": "pt-BR",
+  "expected": [
+    { "path": "src/users.ts", "line": 10, "tolerance": 0, "note": "SQL built by concatenating user input (injection)" }
+  ]
+}

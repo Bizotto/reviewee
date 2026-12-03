@@ -1,0 +1,6 @@
+{
+  "title": "Extract formatAmount helper",
+  "description": "Pure refactor: shares the amount formatting between formatPrice and formatLineItem.",
+  "language": "en",
+  "expected": []
+}

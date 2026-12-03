@@ -1,0 +1,8 @@
+{
+  "title": "Refactor pagination helper",
+  "description": "Simplifies paginate() and drops the clamp on totalPages.",
+  "language": "en",
+  "expected": [
+    { "path": "src/pagination.ts", "line": 13, "tolerance": 1, "note": "start = page * pageSize with 1-based pages skips the first page and returns an empty last page" }
+  ]
+}

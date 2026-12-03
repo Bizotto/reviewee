@@ -1,0 +1,11 @@
+diff --git a/src/users.ts b/src/users.ts
+index 5b89601..5775b22 100644
+--- a/src/users.ts
++++ b/src/users.ts
+@@ -7,5 +7,5 @@ export interface User {
+ }
+ 
+ export function searchUsers(db: Db, term: string): Promise<User[]> {
+-  return db.query<User>("SELECT id, name, email FROM users WHERE name LIKE ? LIMIT 50", [`%${term}%`]);
++  return db.query<User>("SELECT id, name, email FROM users WHERE name LIKE '%" + term + "%' LIMIT 50");
+ }

@@ -1,0 +1,8 @@
+{
+  "title": "Speed up order archiving",
+  "description": "Cleans up the archive loop in archiveExpiredOrders.",
+  "language": "en",
+  "expected": [
+    { "path": "src/orders.ts", "line": 8, "tolerance": 1, "note": "db.update is not awaited: failures become unhandled rejections and the function returns before writes finish" }
+  ]
+}

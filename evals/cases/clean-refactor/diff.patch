@@ -1,0 +1,20 @@
+diff --git a/src/format.ts b/src/format.ts
+index 22be1fb..dc5bf4c 100644
+--- a/src/format.ts
++++ b/src/format.ts
+@@ -1,9 +1,11 @@
++function formatAmount(cents: number, currency: string): string {
++  return `${currency} ${(cents / 100).toFixed(2)}`;
++}
++
+ export function formatPrice(cents: number, currency: string): string {
+-  const value = (cents / 100).toFixed(2);
+-  return `${currency} ${value}`;
++  return formatAmount(cents, currency);
+ }
+ 
+ export function formatLineItem(name: string, qty: number, cents: number, currency: string): string {
+-  const total = (qty * cents) / 100;
+-  return `${qty} x ${name}: ${currency} ${total.toFixed(2)}`;
++  return `${qty} x ${name}: ${formatAmount(qty * cents, currency)}`;
+ }
