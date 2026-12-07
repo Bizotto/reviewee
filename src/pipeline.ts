@@ -4,9 +4,11 @@
  */
 
 import { type RunReviewInput, runReview } from "./agent/run.js";
+import { readTextFile, resolveInWorkspace } from "./agent/sandbox.js";
 import { parseConfig } from "./config.js";
+import { applyExceptions, type ExceptionResult } from "./exceptions.js";
 import { filterDiff } from "./filter.js";
-import { postProcess } from "./findings.js";
+import { isGated, postProcess } from "./findings.js";
 import {
   fetchBotState,
   fetchDiff,
@@ -16,13 +18,7 @@ import {
 } from "./github/context.js";
 import { parseUnifiedDiff, restrictToPullRequest } from "./github/diff.js";
 import { formatSummary, publishReview } from "./github/publish.js";
-import {
-  type AgentResult,
-  atLeast,
-  type Config,
-  type Finding,
-  type ReviewContext,
-} from "./types.js";
+import type { AgentResult, Config, Finding, ReviewContext } from "./types.js";
 
 export interface PipelineInput {
   octokit: Octokit;
@@ -51,7 +47,8 @@ export type PipelineOutcome =
       inline: Finding[];
       summaryOnly: Finding[];
       dropped: { finding: Finding; reason: string }[];
-      /** Findings at or above the gate threshold. */
+      exceptions: ExceptionResult;
+      /** Findings at or above the gate threshold, or confirmed violations of blocking rules. */
       gated: Finding[];
       reviewUrl: string | null;
       postedInline: number;
@@ -124,11 +121,15 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
       `${result.usage.requests} request(s), ~$${result.estimatedCostUsd.toFixed(2)}`,
   );
 
-  const { inline, summaryOnly, dropped } = postProcess(result.findings, ctx, cfg);
+  // Exceptions first, so suppressed findings don't take max_findings slots.
+  const sources = await readSources(input.workspace, result.findings);
+  const exceptions = applyExceptions(result.findings, cfg, diff, sources);
+  for (const x of exceptions.suppressed) {
+    log(`Suppressed ${x.finding.path}:${x.finding.line} by exception at line ${x.directiveLine}`);
+  }
+  const { inline, summaryOnly, dropped } = postProcess(exceptions.kept, ctx, cfg);
   for (const d of dropped) log(`Dropped ${d.finding.path}:${d.finding.line} (${d.reason})`);
-  const gated = [...inline, ...summaryOnly].filter((f) =>
-    atLeast(f.severity, cfg.gate.min_severity),
-  );
+  const gated = [...inline, ...summaryOnly].filter((f) => isGated(f, cfg));
 
   const reviewedFiles = diff.files.length;
   const summaryMarkdown = formatSummary({
@@ -138,6 +139,7 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     summaryOnly,
     reviewedFiles,
     lang: cfg.language,
+    exceptions,
   });
 
   // A failed run with nothing to show would only add noise to the PR.
@@ -150,6 +152,7 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
       inline,
       summaryOnly,
       dropped,
+      exceptions,
       gated,
       reviewUrl: null,
       postedInline: 0,
@@ -164,6 +167,7 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     result,
     cfg,
     reviewedFiles,
+    exceptions,
   });
   return {
     kind: "reviewed",
@@ -172,9 +176,24 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     inline,
     summaryOnly,
     dropped,
+    exceptions,
     gated,
     reviewUrl: url,
     postedInline,
     summaryMarkdown,
   };
+}
+
+/** Head-version lines of each file that has a finding, read through the workspace sandbox. */
+async function readSources(workspace: string, findings: Finding[]): Promise<Map<string, string[]>> {
+  const sources = new Map<string, string[]>();
+  for (const p of new Set(findings.map((f) => f.path))) {
+    try {
+      const text = await readTextFile(await resolveInWorkspace(workspace, p));
+      sources.set(p, text.split(/\r?\n/));
+    } catch {
+      // Unreadable or blocked file: its findings simply can't be suppressed.
+    }
+  }
+  return sources;
 }

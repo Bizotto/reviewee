@@ -13,7 +13,10 @@ const CASE = path.resolve("evals/cases/missing-await");
 
 type Call = { name: string; args: Record<string, unknown> };
 
-function fakeOctokit(diff: string, opts: { reviews?: unknown[]; draft?: boolean } = {}) {
+function fakeOctokit(
+  diff: string,
+  opts: { reviews?: unknown[]; draft?: boolean; config?: string } = {},
+) {
   const calls: Call[] = [];
   const octokit = {
     paginate: async (fn: { name: string }) =>
@@ -45,7 +48,12 @@ function fakeOctokit(diff: string, opts: { reviews?: unknown[]; draft?: boolean 
         },
       },
       repos: {
-        getContent: async () => {
+        getContent: async (args: { path: string; ref: string }) => {
+          calls.push({ name: "repos.getContent", args });
+          if (args.path === ".review-agent.yml" && opts.config) {
+            const content = Buffer.from(opts.config).toString("base64");
+            return { data: { type: "file", content } };
+          }
           throw Object.assign(new Error("Not Found"), { status: 404 });
         },
         compareCommitsWithBasehead: async () => ({ data: { status: "ahead" } }),
@@ -164,5 +172,27 @@ describe("reviewPullRequest (e2e with fakes)", () => {
     ];
     const { outcome } = await run(undefined, fakeClient(finding), { reviews });
     expect(outcome).toEqual({ kind: "skipped", reason: "no new changes since the last review" });
+  });
+
+  it("applies repository rules from the base commit: level from config, blocking gate", async () => {
+    const config = [
+      "language: en",
+      "rules:",
+      "  - id: ASYNC-001",
+      "    level: error",
+      "    blocking: true",
+      "    description: Every async write must be awaited.",
+    ].join("\n");
+    const ruleReport = { ...finding, rule_id: "ASYNC-001", severity: "low" };
+    const { outcome, calls } = await run(undefined, fakeClient(ruleReport), { config });
+    expect(outcome.kind).toBe("reviewed");
+    if (outcome.kind !== "reviewed") return;
+    expect(outcome.inline[0]).toMatchObject({ rule_id: "ASYNC-001", severity: "high" });
+    expect(outcome.gated).toHaveLength(1);
+    const cfgRead = calls.find((c) => c.name === "repos.getContent")?.args;
+    expect(cfgRead).toMatchObject({ path: ".review-agent.yml", ref: "def5678" });
+    const review = calls.find((c) => c.name === "pulls.createReview")?.args;
+    const comments = review?.comments as { body: string }[];
+    expect(comments[0]?.body).toMatch(/^\*\*\[error\] ASYNC-001\*\*/);
   });
 });

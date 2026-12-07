@@ -21,3 +21,22 @@ gate:
 instructions: |
   Repo-specific notes for the reviewer, e.g.:
   All DB writes must go through the transaction helper in src/db/tx.ts.
+
+# Repository rules, checked in addition to the built-in bug review. Opt-in; omit to keep the default.
+# Suppress a finding in code with: reviewee-ignore <ID> -- <reason>
+rules:
+  - id: ARCH-DUP-001
+    enabled: true
+    level: warning # error | warning | info
+    blocking: false # a confirmed violation enters the gate only if true
+    protected: false # true = reviewee-ignore can't suppress it
+    description: >
+      Duplicated logic that carries the same business responsibility and must evolve together.
+    exclusions:
+      - Independent business flows that only share structure
+      - Framework boilerplate and similar imports
+    examples:
+      valid:
+        - handleNext of the create and migrate journeys
+      invalid:
+        - The same discount calculation in two pricing modules

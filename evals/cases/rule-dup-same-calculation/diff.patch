@@ -1,0 +1,12 @@
+diff --git a/src/pricing/home-premium.ts b/src/pricing/home-premium.ts
+new file mode 100644
+index 0000000..bbe877d
+--- /dev/null
++++ b/src/pricing/home-premium.ts
+@@ -0,0 +1,6 @@
++/** Prêmio do seguro residencial. */
++export function homePremium(base: number, yearsAsCustomer: number, hasAlarm: boolean): number {
++  const loyaltyDiscount = Math.min(Math.floor(yearsAsCustomer) * 0.05, 0.25);
++  const alarmDiscount = hasAlarm ? 0.1 : 0;
++  return Math.round(base * (1 - loyaltyDiscount) * (1 - alarmDiscount) * 100) / 100;
++}

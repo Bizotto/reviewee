@@ -1,0 +1,20 @@
+diff --git a/src/migration/migrate-policy-flow.ts b/src/migration/migrate-policy-flow.ts
+new file mode 100644
+index 0000000..0e9da94
+--- /dev/null
++++ b/src/migration/migrate-policy-flow.ts
+@@ -0,0 +1,14 @@
++import { migratePolicy } from "../api/policies";
++import { type StepForm, validateStep } from "../forms/validate-step";
++
++/** Advances the migration journey: validates the step, migrates the policy, moves on. */
++export async function handleNextMigration(form: StepForm, step: number): Promise<number> {
++  const isValid = await validateStep(form);
++  if (!isValid) return step;
++  await migratePolicy({
++    previousInsurer: form.values.previousInsurer ?? "",
++    policyNumber: form.values.policyNumber ?? "",
++    bonusClass: form.values.bonusClass ?? "",
++  });
++  return step + 1;
++}

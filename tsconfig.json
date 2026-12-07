@@ -15,5 +15,6 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["src", "test", "evals"]
+  "include": ["src", "test", "evals"],
+  "exclude": ["evals/cases"]
 }

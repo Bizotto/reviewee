@@ -1,0 +1,38 @@
+{
+  "title": "Preço do seguro residencial",
+  "description": "Adiciona o cálculo do prêmio residencial.",
+  "language": "pt-BR",
+  "config": {
+    "rules": [
+      {
+        "id": "ARCH-DUP-001",
+        "level": "warning",
+        "description": "Duplicated logic that carries the same business responsibility (same business rule, calculation or validation) and must evolve together.",
+        "exclusions": [
+          "Independent business flows that only share structure",
+          "Structural similarity only (same shape, different rules)",
+          "Framework boilerplate and similar imports"
+        ],
+        "examples": {
+          "valid": [
+            "handleNext of the create and migrate journeys: same steps, different business effects",
+            "Schemas with the same shape that validate different fields and rules"
+          ],
+          "invalid": [
+            "The same discount calculation copied into two pricing modules",
+            "The same payload transformation duplicated in two services"
+          ]
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "path": "src/pricing/home-premium.ts",
+      "line": 3,
+      "tolerance": 1,
+      "rule_id": "ARCH-DUP-001",
+      "note": "Desconto de fidelidade (5% por ano, teto de 25%) copiado do auto: mesma regra de negócio"
+    }
+  ]
+}

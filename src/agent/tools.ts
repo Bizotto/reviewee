@@ -118,11 +118,14 @@ export interface ToolDeps {
   workspace: string;
   diff: ParsedDiff;
   collector: FindingCollector;
+  /** IDs of enabled repository rules; report_finding rejects any other rule_id. */
+  ruleIds?: string[];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous tool inputs, as the SDK types them
 export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
   const { workspace, diff, collector } = deps;
+  const ruleIds = new Set(deps.ruleIds ?? []);
 
   const getDiff = betaZodTool({
     name: "get_diff",
@@ -271,7 +274,7 @@ export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
   const reportFinding = betaZodTool({
     name: "report_finding",
     description:
-      "Record one defect found in the diff. Call once per distinct problem, after you verified it with read_file/grep. `path` must be a changed file and `line` a line of the current diff (added or context line, as shown by get_diff); other lines are rejected. Requires a concrete failure_scenario. Use `suggestion` only for an exact drop-in replacement of that line.",
+      "Record one defect found in the diff. Call once per distinct problem, after you verified it with read_file/grep. `path` must be a changed file and `line` a line of the current diff (added or context line, as shown by get_diff); other lines are rejected. Requires a concrete failure_scenario. Use `suggestion` only for an exact drop-in replacement of that line. Set `rule_id` only for violations of a listed repository rule.",
     inputSchema: FindingSchema,
     strict: true,
     run: async (finding) => {
@@ -287,6 +290,13 @@ export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
           .slice(0, 5);
         throw new ToolError(
           `Line ${finding.line} of ${finding.path} is not part of the current diff. You can only comment on lines of the diff. Nearest valid lines: ${nearest.join(", ") || "none"}. Call report_finding again with one of these.`,
+        );
+      }
+      if (finding.rule_id !== undefined && !ruleIds.has(finding.rule_id)) {
+        throw new ToolError(
+          ruleIds.size === 0
+            ? "This repository defines no rules; omit rule_id."
+            : `Unknown rule_id "${finding.rule_id}". Valid IDs: ${[...ruleIds].join(", ")}. Omit rule_id for defects outside these rules.`,
         );
       }
       collector.add(finding);

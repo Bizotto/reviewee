@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runReview } from "../src/agent/run.js";
+import { postProcess } from "../src/findings.js";
 import { parseUnifiedDiff } from "../src/github/diff.js";
 import { ConfigSchema, type Finding, type ReviewContext } from "../src/types.js";
 
@@ -41,10 +42,20 @@ async function main(): Promise<number> {
       title: string;
       description: string;
       language: "en" | "pt-BR";
-      expected: Array<{ path: string; line: number; tolerance: number; note: string }>;
+      /** Extra .review-agent.yml keys for this case, e.g. `rules`. */
+      config?: Record<string, unknown>;
+      expected: Array<{
+        path: string;
+        line: number;
+        tolerance: number;
+        note: string;
+        /** When set, the finding must report this rule. */
+        rule_id?: string;
+      }>;
     };
     const diff = parseUnifiedDiff(await readFile(path.join(dir, "diff.patch"), "utf8"));
     const cfg = ConfigSchema.parse({
+      ...(spec.config ?? {}),
       language: spec.language,
       ...(model ? { model } : {}),
       ...(effort ? { effort } : {}),
@@ -81,12 +92,20 @@ async function main(): Promise<number> {
     });
     const seconds = (Date.now() - started) / 1000;
 
+    // Score what a PR would actually show: rule levels applied, unknown rules and
+    // findings below min_severity dropped.
+    const shown = postProcess(result.findings, ctx, cfg);
+    const findings = [...shown.inline, ...shown.summaryOnly];
+
     const unmatched = [...spec.expected];
     const matchedFindings: Finding[] = [];
     const falsePositives: Finding[] = [];
-    for (const f of result.findings) {
+    for (const f of findings) {
       const idx = unmatched.findIndex(
-        (e) => e.path === f.path && Math.abs(f.line - e.line) <= e.tolerance,
+        (e) =>
+          e.path === f.path &&
+          Math.abs(f.line - e.line) <= e.tolerance &&
+          (e.rule_id === undefined || e.rule_id === f.rule_id),
       );
       if (idx >= 0) {
         unmatched.splice(idx, 1);
@@ -97,7 +116,7 @@ async function main(): Promise<number> {
     }
     const matched = spec.expected.length - unmatched.length;
     totals.expected += spec.expected.length;
-    totals.found += result.findings.length;
+    totals.found += findings.length;
     totals.matched += matched;
     totals.falsePositives += falsePositives.length;
     totals.cost += result.estimatedCostUsd;
@@ -105,7 +124,7 @@ async function main(): Promise<number> {
       case: name,
       status: result.status,
       expected: spec.expected.length,
-      found: result.findings.length,
+      found: findings.length,
       matched,
       false_positives: falsePositives.length,
       cost_usd: Number(result.estimatedCostUsd.toFixed(4)),
