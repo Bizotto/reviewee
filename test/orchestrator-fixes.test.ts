@@ -38,12 +38,27 @@ describe("mention sanitizing", () => {
 
 describe("strict tool schemas", () => {
   it("send no keywords that strict tool use rejects", async () => {
-    const { createTools, FindingCollector } = await import("../src/agent/tools.js");
+    const { createTools, FindingCollector, TriageCollector } = await import(
+      "../src/agent/tools.js"
+    );
     const tools = createTools({
       workspace: ".",
       diff: diffOf(file("a.ts", [1])),
       collector: new FindingCollector(3),
+      toolFindings: [
+        {
+          id: "x",
+          tool: "t",
+          ruleId: "R-1",
+          level: "warning",
+          location: { path: "a.ts", startLine: 1 },
+          message: "m",
+          related: [],
+        },
+      ],
+      triage: new TriageCollector(),
     });
+    expect(tools).toHaveLength(6);
     for (const tool of tools) {
       const schema = JSON.stringify((tool as { input_schema: unknown }).input_schema);
       expect(schema).not.toMatch(/"(minLength|maxLength|minimum|maximum)"/);

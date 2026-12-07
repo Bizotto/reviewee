@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseUnifiedDiff } from "../src/github/diff.js";
+import { loadToolReports, selectForTriage } from "../src/tool-reports.js";
 import { ConfigSchema } from "../src/types.js";
 
 const CASES = path.resolve("evals/cases");
@@ -26,6 +27,18 @@ describe.each(readdirSync(CASES))("eval case %s", (name) => {
       const file = diff.files.find((f) => f.path === e.path);
       expect(file, `${e.path} not in diff`).toBeDefined();
       expect(file?.commentableLines.has(e.line), `${e.path}:${e.line}`).toBe(true);
+    }
+  });
+
+  it("has readable reports and expects verdicts only for selected tool findings", async () => {
+    const expected: { id: string; verdict: string[] }[] = spec.expected_triage ?? [];
+    const reports = await loadToolReports(dir, "reports/*.json");
+    expect(reports.errors).toEqual([]);
+    const cfg = ConfigSchema.parse({ ...(spec.config ?? {}), language: spec.language });
+    const selected = selectForTriage(reports.findings, diff, cfg).selected.map((f) => f.id);
+    for (const e of expected) {
+      expect(selected).toContain(e.id);
+      expect(e.verdict.length).toBeGreaterThan(0);
     }
   });
 });

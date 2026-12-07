@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { runReview } from "../src/agent/run.js";
 import { postProcess } from "../src/findings.js";
 import { parseUnifiedDiff } from "../src/github/diff.js";
+import { loadToolReports, selectForTriage } from "../src/tool-reports.js";
 import { ConfigSchema, type Finding, type ReviewContext } from "../src/types.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -34,7 +35,15 @@ async function main(): Promise<number> {
   }
 
   const rows: Array<Record<string, unknown>> = [];
-  const totals = { expected: 0, found: 0, matched: 0, falsePositives: 0, cost: 0 };
+  const totals = {
+    expected: 0,
+    found: 0,
+    matched: 0,
+    falsePositives: 0,
+    cost: 0,
+    triage: 0,
+    triageCorrect: 0,
+  };
 
   for (const name of names) {
     const dir = path.join(casesDir, name);
@@ -52,6 +61,8 @@ async function main(): Promise<number> {
         /** When set, the finding must report this rule. */
         rule_id?: string;
       }>;
+      /** Verdicts expected for the tool findings in reports/*.json. */
+      expected_triage?: Array<{ id: string; verdict: string[]; note: string }>;
     };
     const diff = parseUnifiedDiff(await readFile(path.join(dir, "diff.patch"), "utf8"));
     const cfg = ConfigSchema.parse({
@@ -80,6 +91,9 @@ async function main(): Promise<number> {
       existingComments: [],
       skippedFiles: [],
     };
+    const reports = await loadToolReports(dir, "reports/*.json");
+    if (reports.errors.length) throw new Error(`${name}: ${JSON.stringify(reports.errors)}`);
+    ctx.toolFindings = selectForTriage(reports.findings, diff, cfg).selected;
 
     const started = Date.now();
     const result = await runReview({
@@ -114,6 +128,16 @@ async function main(): Promise<number> {
         falsePositives.push(f);
       }
     }
+    const triageExpected = spec.expected_triage ?? [];
+    const triageWrong = triageExpected.flatMap((e) => {
+      const got = result.triage?.find((t) => t.id === e.id);
+      return got && e.verdict.includes(got.verdict)
+        ? []
+        : [{ id: e.id, expected: e.verdict, got: got?.verdict ?? "none", reason: got?.reason }];
+    });
+    totals.triage += triageExpected.length;
+    totals.triageCorrect += triageExpected.length - triageWrong.length;
+
     const matched = spec.expected.length - unmatched.length;
     totals.expected += spec.expected.length;
     totals.found += findings.length;
@@ -127,6 +151,10 @@ async function main(): Promise<number> {
       found: findings.length,
       matched,
       false_positives: falsePositives.length,
+      triage: triageExpected.length
+        ? `${triageExpected.length - triageWrong.length}/${triageExpected.length}`
+        : "-",
+      triageWrong,
       cost_usd: Number(result.estimatedCostUsd.toFixed(4)),
       seconds: Number(seconds.toFixed(1)),
       missed: unmatched,
@@ -145,6 +173,7 @@ async function main(): Promise<number> {
       found: r.found,
       matched: r.matched,
       false_pos: r.false_positives,
+      triage: r.triage,
       cost_usd: r.cost_usd,
       seconds: r.seconds,
     })),
@@ -152,8 +181,10 @@ async function main(): Promise<number> {
   const recall = totals.expected > 0 ? totals.matched / totals.expected : 1;
   const precision = totals.found > 0 ? totals.matched / totals.found : 1;
   const fpPerCase = totals.falsePositives / names.length;
+  const triageAcc = totals.triage > 0 ? totals.triageCorrect / totals.triage : 1;
   console.log(
-    `recall=${recall.toFixed(2)} precision=${precision.toFixed(2)} false_positives_per_case=${fpPerCase.toFixed(2)} total_cost_usd=${totals.cost.toFixed(4)}`,
+    `triage_accuracy=${triageAcc.toFixed(2)} (${totals.triageCorrect}/${totals.triage}) ` +
+      `recall=${recall.toFixed(2)} precision=${precision.toFixed(2)} false_positives_per_case=${fpPerCase.toFixed(2)} total_cost_usd=${totals.cost.toFixed(4)}`,
   );
 
   const resultsDir = path.join(here, "results");
@@ -167,6 +198,7 @@ async function main(): Promise<number> {
         effort: effort ?? "default",
         recall,
         precision,
+        triageAccuracy: triageAcc,
         fpPerCase,
         totalCostUsd: totals.cost,
         cases: rows,

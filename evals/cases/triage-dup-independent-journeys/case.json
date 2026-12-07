@@ -1,0 +1,15 @@
+{
+  "title": "Add policy migration flow",
+  "description": "Next-step handler for the policy migration journey.",
+  "language": "en",
+  "expected": [],
+  "expected_triage": [
+    {
+      "id": "dup-journeys-1",
+      "verdict": [
+        "false_positive"
+      ],
+      "note": "Same step shape, different business effect (create / update / migrate)"
+    }
+  ]
+}
