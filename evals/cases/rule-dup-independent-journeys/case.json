@@ -1,0 +1,30 @@
+{
+  "title": "Add policy migration flow",
+  "description": "Adds the next-step handler for the policy migration journey.",
+  "language": "en",
+  "config": {
+    "rules": [
+      {
+        "id": "ARCH-DUP-001",
+        "level": "warning",
+        "description": "Duplicated logic that carries the same business responsibility (same business rule, calculation or validation) and must evolve together.",
+        "exclusions": [
+          "Independent business flows that only share structure",
+          "Structural similarity only (same shape, different rules)",
+          "Framework boilerplate and similar imports"
+        ],
+        "examples": {
+          "valid": [
+            "handleNext of the create and migrate journeys: same steps, different business effects",
+            "Schemas with the same shape that validate different fields and rules"
+          ],
+          "invalid": [
+            "The same discount calculation copied into two pricing modules",
+            "The same payload transformation duplicated in two services"
+          ]
+        }
+      }
+    ]
+  },
+  "expected": []
+}

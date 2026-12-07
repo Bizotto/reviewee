@@ -1,4 +1,4 @@
-import type { AgentResult, Finding, Language, Severity } from "./types.js";
+import type { AgentResult, Finding, Language, RuleLevel, Severity } from "./types.js";
 
 type Category = Finding["category"];
 type PartialStatus = Exclude<AgentResult["status"], "complete">;
@@ -6,6 +6,7 @@ type PartialStatus = Exclude<AgentResult["status"], "complete">;
 export interface Messages {
   severity: Record<Severity, string>;
   category: Record<Category, string>;
+  level: Record<RuleLevel, string>;
   likely: string;
   failureScenario: string;
   suggestion: string;
@@ -17,6 +18,10 @@ export interface Messages {
   partialWarning: Record<PartialStatus, string>;
   incrementalNote: (sha7: string) => string;
   footer: (model: string, requests: number, costUsd: number, seconds: number) => string;
+  exceptionsHeading: (n: number) => string;
+  exceptionAddedInPr: string;
+  rejectedExceptionsHeading: string;
+  rejectedException: Record<"missing_reason" | "protected", string>;
 }
 
 const usd = (n: number) => `~$${n.toFixed(2)}`;
@@ -32,7 +37,10 @@ export const messages: Record<Language, Messages> = {
       concurrency: "concorrência",
       "api-misuse": "uso incorreto de API",
       "data-loss": "perda de dados",
+      architecture: "arquitetura",
+      maintainability: "manutenibilidade",
     },
+    level: { error: "erro", warning: "aviso", info: "info" },
     likely: "provável",
     failureScenario: "Cenário de falha",
     suggestion: "Sugestão",
@@ -52,6 +60,14 @@ export const messages: Record<Language, Messages> = {
     incrementalNote: (sha) => `Revisei apenas as mudanças desde ${sha}.`,
     footer: (model, req, cost, s) =>
       `${model} · ${req} ${plural(req, "requisição", "requisições")} · ${usd(cost)} · ${Math.round(s)}s`,
+    exceptionsHeading: (n) =>
+      `${n} ${plural(n, "achado suprimido", "achados suprimidos")} por exceção`,
+    exceptionAddedInPr: "exceção adicionada neste PR",
+    rejectedExceptionsHeading: "Exceções não aplicadas",
+    rejectedException: {
+      missing_reason: "sem justificativa (use `reviewee-ignore ID -- motivo`)",
+      protected: "regra protegida, não pode ser ignorada",
+    },
   },
   en: {
     severity: { critical: "critical", high: "high", medium: "medium", low: "low" },
@@ -62,7 +78,10 @@ export const messages: Record<Language, Messages> = {
       concurrency: "concurrency",
       "api-misuse": "API misuse",
       "data-loss": "data loss",
+      architecture: "architecture",
+      maintainability: "maintainability",
     },
+    level: { error: "error", warning: "warning", info: "info" },
     likely: "likely",
     failureScenario: "Failure scenario",
     suggestion: "Suggestion",
@@ -80,5 +99,12 @@ export const messages: Record<Language, Messages> = {
     incrementalNote: (sha) => `Reviewed only the changes since ${sha}.`,
     footer: (model, req, cost, s) =>
       `${model} · ${req} ${plural(req, "request", "requests")} · ${usd(cost)} · ${Math.round(s)}s`,
+    exceptionsHeading: (n) => `${n} ${plural(n, "finding", "findings")} suppressed by exception`,
+    exceptionAddedInPr: "exception added in this PR",
+    rejectedExceptionsHeading: "Exceptions not applied",
+    rejectedException: {
+      missing_reason: "no justification (use `reviewee-ignore ID -- reason`)",
+      protected: "protected rule, cannot be ignored",
+    },
   },
 };

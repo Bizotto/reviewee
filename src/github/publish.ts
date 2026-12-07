@@ -1,3 +1,4 @@
+import type { ExceptionResult } from "../exceptions.js";
 import { fingerprint } from "../findings.js";
 import { messages } from "../i18n.js";
 import {
@@ -6,8 +7,10 @@ import {
   type Finding,
   fingerprintMarker,
   type Language,
+  LEVEL_SEVERITY,
   MARKER_PREFIX,
   type ReviewContext,
+  type RuleLevel,
   SEVERITIES,
   shaMarker,
 } from "../types.js";
@@ -26,11 +29,29 @@ function sanitize(text: string): string {
   );
 }
 
+/** Rule findings carry the severity derived from their level; map it back for display. */
+const SEVERITY_LEVEL = Object.fromEntries(
+  Object.entries(LEVEL_SEVERITY).map(([level, sev]) => [sev, level]),
+) as Partial<Record<Finding["severity"], RuleLevel>>;
+
+/** `[high] bug` for built-in findings, `[warning] ARCH-DUP-001` for rule findings. */
+function label(f: Finding, lang: Language): string {
+  const m = messages[lang];
+  const level = f.rule_id ? SEVERITY_LEVEL[f.severity] : undefined;
+  if (f.rule_id && level) return `[${m.level[level]}] ${f.rule_id}`;
+  return `[${m.severity[f.severity]}] ${m.category[f.category]}`;
+}
+
+/** Shorter label for summary lists: `[high]` or `[warning] ARCH-DUP-001`. */
+function shortLabel(f: Finding, lang: Language): string {
+  return f.rule_id ? label(f, lang) : `[${messages[lang].severity[f.severity]}]`;
+}
+
 export function formatInlineComment(f: Finding, lang: Language): string {
   const m = messages[lang];
   const likely = f.confidence === "likely" ? ` · ${m.likely}` : "";
   const parts = [
-    `**[${m.severity[f.severity]}] ${m.category[f.category]}${likely}** ${sanitize(f.title)}`,
+    `**${label(f, lang)}${likely}** ${sanitize(f.title)}`,
     `**${m.failureScenario}:** ${sanitize(f.failure_scenario)}`,
   ];
   if (f.suggestion?.trim()) {
@@ -50,8 +71,9 @@ export function formatSummary(args: {
   summaryOnly: Finding[];
   reviewedFiles: number;
   lang: Language;
+  exceptions?: Pick<ExceptionResult, "suppressed" | "rejected">;
 }): string {
-  const { result, ctx, inline, summaryOnly, reviewedFiles, lang } = args;
+  const { result, ctx, inline, summaryOnly, reviewedFiles, lang, exceptions } = args;
   const m = messages[lang];
   const all = [...inline, ...summaryOnly];
   const out: string[] = [`## ${m.title}`];
@@ -71,9 +93,28 @@ export function formatSummary(args: {
   if (summaryOnly.length > 0) {
     const items = summaryOnly.map(
       (f) =>
-        `- \`${f.path}:${f.line}\` — [${m.severity[f.severity]}] ${sanitize(f.title)}\n  ${m.failureScenario}: ${sanitize(f.failure_scenario)}`,
+        `- \`${f.path}:${f.line}\` — ${shortLabel(f, lang)} ${sanitize(f.title)}\n  ${m.failureScenario}: ${sanitize(f.failure_scenario)}`,
     );
     out.push(`### ${m.outsideDiffHeading}\n\n${items.join("\n")}`);
+  }
+
+  if (exceptions?.rejected.length) {
+    const items = exceptions.rejected.map(
+      (r) =>
+        `- \`${r.finding.path}:${r.directiveLine}\` — ${r.finding.rule_id ?? r.finding.category}: ${m.rejectedException[r.problem]}`,
+    );
+    out.push(`### ${m.rejectedExceptionsHeading}\n\n${items.join("\n")}`);
+  }
+
+  // Suppressions stay visible so a human reviewer can challenge them.
+  if (exceptions?.suppressed.length) {
+    const items = exceptions.suppressed.map(
+      (x) =>
+        `- \`${x.finding.path}:${x.finding.line}\` — ${shortLabel(x.finding, lang)} ${sanitize(x.finding.title)}\n  ↳ ${sanitize(x.reason)}${x.addedInPr ? ` _(${m.exceptionAddedInPr})_` : ""}`,
+    );
+    out.push(
+      `<details>\n<summary>${m.exceptionsHeading(exceptions.suppressed.length)}</summary>\n\n${items.join("\n")}\n\n</details>`,
+    );
   }
 
   if (ctx.incremental && ctx.lastReviewedSha) {
@@ -103,9 +144,10 @@ export async function publishReview(
     result: AgentResult;
     cfg: Config;
     reviewedFiles: number;
+    exceptions?: Pick<ExceptionResult, "suppressed" | "rejected">;
   },
 ): Promise<{ url: string | null; postedInline: number }> {
-  const { ctx, inline, summaryOnly, result, cfg, reviewedFiles } = args;
+  const { ctx, inline, summaryOnly, result, cfg, reviewedFiles, exceptions } = args;
   const lang = cfg.language;
   if (
     inline.length + summaryOnly.length === 0 &&
@@ -122,7 +164,15 @@ export async function publishReview(
     commit_id: ctx.pr.headSha,
     event: "COMMENT" as const,
   };
-  const body = formatSummary({ result, ctx, inline, summaryOnly, reviewedFiles, lang });
+  const body = formatSummary({
+    result,
+    ctx,
+    inline,
+    summaryOnly,
+    reviewedFiles,
+    lang,
+    exceptions,
+  });
   const comments = inline.map((f) => ({
     path: f.path,
     line: f.line,
@@ -143,6 +193,7 @@ export async function publishReview(
       summaryOnly: [...inline, ...summaryOnly],
       reviewedFiles,
       lang,
+      exceptions,
     });
     const { data } = await octokit.rest.pulls.createReview({ ...base, body: fallbackBody });
     return { url: data.html_url, postedInline: 0 };

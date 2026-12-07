@@ -1,0 +1,14 @@
+diff --git a/src/schemas/home-quote.ts b/src/schemas/home-quote.ts
+new file mode 100644
+index 0000000..66134dd
+--- /dev/null
++++ b/src/schemas/home-quote.ts
+@@ -0,0 +1,8 @@
++import { z } from "zod";
++
++/** Home quote: Brazilian ZIP code, dwelling type, and the minimum insurable value. */
++export const homeQuoteSchema = z.object({
++  zipCode: z.string().regex(/^[0-9]{8}$/),
++  dwelling: z.enum(["house", "apartment"]),
++  insuredValue: z.number().min(50000),
++});

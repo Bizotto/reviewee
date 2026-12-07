@@ -29,6 +29,52 @@ export type Language = z.infer<typeof LanguageSchema>;
 export const EffortSchema = z.enum(["low", "medium", "high", "xhigh", "max"]);
 export type Effort = z.infer<typeof EffortSchema>;
 
+// ---------------------------------------------------------------------------
+// Repository rules (.review-agent.yml `rules:`)
+// ---------------------------------------------------------------------------
+
+export const RULE_LEVELS = ["error", "warning", "info"] as const;
+export const RuleLevelSchema = z.enum(RULE_LEVELS);
+export type RuleLevel = z.infer<typeof RuleLevelSchema>;
+
+/** Uppercase IDs (ARCH-DUP-001) can never collide with built-in category names (bug, security). */
+export const RULE_ID_RE = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/;
+
+export const RuleSchema = z
+  .object({
+    id: z
+      .string()
+      .max(40)
+      .regex(RULE_ID_RE, "must be uppercase letters, digits and dashes, e.g. ARCH-DUP-001"),
+    enabled: z.boolean().default(true),
+    /** Impact, set by the repository. The model's own severity is ignored for rule findings. */
+    level: RuleLevelSchema.default("warning"),
+    /** Whether a confirmed violation may fail the check (with gate.mode: fail). Independent of level. */
+    blocking: z.boolean().default(false),
+    /** Protected rules cannot be suppressed with a reviewee-ignore comment. */
+    protected: z.boolean().default(false),
+    description: z.string().trim().min(1),
+    /** Situations that are NOT violations. */
+    exclusions: z.array(z.string()).default([]),
+    examples: z
+      .object({
+        valid: z.array(z.string()).default([]),
+        invalid: z.array(z.string()).default([]),
+      })
+      .strict()
+      .prefault({}),
+  })
+  .strict();
+
+export type Rule = z.infer<typeof RuleSchema>;
+
+/** Severity used for ordering and min_severity, derived from the repository's level. */
+export const LEVEL_SEVERITY: Record<RuleLevel, Severity> = {
+  error: "high",
+  warning: "medium",
+  info: "low",
+};
+
 export const ConfigSchema = z
   .object({
     model: z.string().min(1).default("claude-opus-5-5"),
@@ -59,6 +105,23 @@ export const ConfigSchema = z
       .prefault({}),
     /** Free-form, repo-specific review instructions. */
     instructions: z.string().default(""),
+    /** Repository rules checked in addition to the built-in bug review. Opt-in. */
+    rules: z
+      .array(RuleSchema)
+      .default([])
+      .superRefine((rules, ctx) => {
+        const seen = new Set<string>();
+        rules.forEach((r, i) => {
+          if (seen.has(r.id)) {
+            ctx.addIssue({
+              code: "custom",
+              message: `duplicate rule id "${r.id}"`,
+              path: [i, "id"],
+            });
+          }
+          seen.add(r.id);
+        });
+      }),
   })
   .strict();
 
@@ -75,7 +138,12 @@ export const CATEGORIES = [
   "concurrency",
   "api-misuse",
   "data-loss",
+  "architecture",
+  "maintainability",
 ] as const;
+
+/** Built-in categories that a reviewee-ignore comment can never suppress. */
+export const PROTECTED_CATEGORIES: ReadonlySet<string> = new Set(["security", "data-loss"]);
 
 /** Input schema of the `report_finding` tool. Keep it flat and strict. */
 export const FindingSchema = z
@@ -100,6 +168,12 @@ export const FindingSchema = z
       .optional()
       .describe("Optional replacement code for exactly the reported line(s); no prose, no fences"),
     confidence: z.enum(["confirmed", "likely"]),
+    rule_id: z
+      .string()
+      .optional()
+      .describe(
+        "ID of the repository rule this violates, exactly as listed; omit for defects found by the built-in review",
+      ),
   })
   .strict();
 

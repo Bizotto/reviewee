@@ -63,6 +63,49 @@ Optional. Put a `.review-agent.yml` in the repository; see [`.review-agent.examp
 
 Skip a single PR by adding the `skip-review` label.
 
+### Repository rules (opt-in)
+
+Out of the box the agent only looks for bugs. A repository can also ask it to check its own rules: architecture, responsibilities, conventions that need context, the kind of judgment that ESLint, TypeScript or a duplication counter can't make. Repositories without `rules` keep exactly the default behavior.
+
+```yaml
+rules:
+  - id: ARCH-DUP-001 # uppercase letters, digits and dashes
+    level: warning # error | warning | info  (impact, set by you, not by the model)
+    blocking: false # may a confirmed violation fail the check? independent of level
+    protected: false # true = can't be suppressed with reviewee-ignore
+    description: >
+      Duplicated logic that carries the same business responsibility.
+    exclusions:
+      - Independent business flows that only share structure
+      - Framework boilerplate and similar imports
+    examples:
+      valid: [handleNext of the create and migrate journeys]
+      invalid: [The same discount calculation in two pricing modules]
+```
+
+- **Level** sets how a finding is shown: `error` and `warning` are inline comments, `info` goes to the summary only. The model's own severity is ignored for rule findings, and `min_severity` doesn't apply to them.
+- **Blocking** is separate from level. A rule finding enters the gate only when the rule has `blocking: true` _and_ the model marked the violation `confirmed`. A `likely` finding never blocks. The gate then follows `gate.mode` (`warn` by default, `fail` to fail the check).
+- Rules are read from the base commit, like the rest of the config. Consider a `CODEOWNERS` entry for `.review-agent.yml` so rule changes get the right reviewers.
+
+### Justified exceptions
+
+A comment suppresses one finding when it names the rule id (or a built-in category such as `bug` or `performance`) and gives a reason:
+
+```ts
+// reviewee-ignore ARCH-DUP-001 -- migration evolves independently
+// from the quote creation journey.
+const handleNext = async () => {
+  /* ... */
+};
+
+doThing(); // reviewee-ignore performance -- runs once at startup
+```
+
+- The comment goes on the finding's line or in the comment block right above it, and the reason may span several comment lines.
+- Exceptions are processed by the action after the review, not by the model, so a comment can't talk the agent out of a finding.
+- A missing reason (under 10 characters) means no suppression. Protected rules and the `security` and `data-loss` categories can never be suppressed.
+- Every suppression is listed in the review summary, marked when the comment was added by the same PR, so a human can challenge it.
+
 ## Security
 
 - Use the `pull_request` trigger. **Never use `pull_request_target`** with this action: it would run with your secrets against code from forks.

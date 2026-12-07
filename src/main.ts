@@ -95,13 +95,15 @@ async function report(outcome: PipelineOutcome): Promise<void> {
 
   if (gated.length > 0 && cfg.gate.mode !== "off") {
     for (const f of gated) {
-      core.warning(`[${f.severity}] ${f.title}`, {
+      core.warning(`[${f.rule_id ?? f.severity}] ${f.title}`, {
         title: "review-agent",
         file: f.path,
         startLine: f.line,
       });
     }
-    const msg = `${gated.length} finding(s) at or above "${cfg.gate.min_severity}".`;
+    const msg =
+      `${gated.length} gated finding(s): severity at or above "${cfg.gate.min_severity}", ` +
+      "or confirmed violations of blocking rules.";
     if (cfg.gate.mode === "fail") core.setFailed(msg);
     else core.warning(msg);
   }

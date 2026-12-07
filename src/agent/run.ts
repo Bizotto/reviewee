@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { enabledRules } from "../findings.js";
 import type { AgentResult, Config, ReviewContext, UsageTotals } from "../types.js";
 import { estimateCostUsd } from "./pricing.js";
 import { buildUserMessage, SYSTEM_PROMPT } from "./prompt.js";
@@ -99,7 +100,13 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
   if (ctx.diff.files.length === 0) return finish("complete", "", []);
 
   const collector = new FindingCollector(cfg.max_findings * 3);
-  const tools = createTools({ workspace, diff: ctx.diff, collector });
+  const rules = [...enabledRules(cfg).values()];
+  const tools = createTools({
+    workspace,
+    diff: ctx.diff,
+    collector,
+    ruleIds: rules.map((r) => r.id),
+  });
   const userMessage = buildUserMessage({
     pr: ctx.pr,
     diff: ctx.diff,
@@ -108,6 +115,7 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
     language: cfg.language,
     repoInstructions,
     skippedFiles: ctx.skippedFiles,
+    rules,
   });
 
   try {

@@ -8,12 +8,14 @@ Measures recall, precision and cost of the review agent on small PRs with plante
 
 ```
 evals/cases/<case-name>/
-  case.json    # { title, description, language: "en" | "pt-BR", expected: [{ path, line, tolerance, note }] }
+  case.json    # { title, description, language: "en" | "pt-BR", config?: { rules, ... }, expected: [{ path, line, tolerance, note, rule_id? }] }
   diff.patch   # unified git diff of the PR
   repo/        # the files AFTER the change; this is the workspace the tools read
 ```
 
-`expected[].line` is a new-side line number that is an added line in `diff.patch`. A finding matches an expected item when the path is equal and `|line - expected.line| <= tolerance`; each expected item matches at most once. Findings that match nothing are false positives. A case with `expected: []` measures false positives only.
+`expected[].line` is a new-side line number that is an added line in `diff.patch`. A finding matches an expected item when the path is equal and `|line - expected.line| <= tolerance`; each expected item matches at most once. Findings that match nothing are false positives. A case with `expected: []` measures false positives only. `config` holds extra `.review-agent.yml` keys for the case (usually `rules`); when an expected item has `rule_id`, the finding must report that rule. Findings are scored after the same post-processing a PR gets (rule levels, unknown rules dropped, `min_severity`).
+
+`npm test` checks every case offline: the config parses, the diff files exist in `repo/`, and every expected line is a commentable line of the patch.
 
 ## Running
 
