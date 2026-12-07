@@ -22,6 +22,11 @@ instructions: |
   Repo-specific notes for the reviewer, e.g.:
   All DB writes must go through the transaction helper in src/db/tx.ts.
 
+# Triage of findings from deterministic tools (action input `tool_reports` points at the reports).
+tool_reports:
+  triage: [warning] # tool levels to triage: error | warning | info
+  max_findings: 20
+
 # Repository rules, checked in addition to the built-in bug review. Opt-in; omit to keep the default.
 # Suppress a finding in code with: reviewee-ignore <ID> -- <reason>
 rules:

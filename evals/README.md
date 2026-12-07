@@ -15,7 +15,9 @@ evals/cases/<case-name>/
 
 `expected[].line` is a new-side line number that is an added line in `diff.patch`. A finding matches an expected item when the path is equal and `|line - expected.line| <= tolerance`; each expected item matches at most once. Findings that match nothing are false positives. A case with `expected: []` measures false positives only. `config` holds extra `.review-agent.yml` keys for the case (usually `rules`); when an expected item has `rule_id`, the finding must report that rule. Findings are scored after the same post-processing a PR gets (rule levels, unknown rules dropped, `min_severity`).
 
-`npm test` checks every case offline: the config parses, the diff files exist in `repo/`, and every expected line is a commentable line of the patch.
+A case may also have `reports/*.json` (SARIF or CI-force-arq JSON) and `expected_triage: [{ id, verdict: [...accepted verdicts], note }]`. The runner triages those findings and reports `triage_accuracy` separately from recall and precision.
+
+`npm test` checks every case offline: the config parses, the diff files exist in `repo/`, every expected line is a commentable line of the patch, and every `expected_triage` id is a finding selected for triage.
 
 ## Running
 

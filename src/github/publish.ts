@@ -1,6 +1,7 @@
 import type { ExceptionResult } from "../exceptions.js";
 import { fingerprint } from "../findings.js";
 import { messages } from "../i18n.js";
+import { type TriageReport, type TriageRow, toolFingerprint } from "../triage.js";
 import {
   type AgentResult,
   type Config,
@@ -13,6 +14,7 @@ import {
   type RuleLevel,
   SEVERITIES,
   shaMarker,
+  type ToolLocation,
 } from "../types.js";
 import type { Octokit } from "./context.js";
 
@@ -64,6 +66,66 @@ export function formatInlineComment(f: Finding, lang: Language): string {
   return parts.join("\n\n");
 }
 
+const locText = (l: ToolLocation) =>
+  l.startLine
+    ? `${l.path}:${l.startLine}${l.endLine && l.endLine !== l.startLine ? `-${l.endLine}` : ""}`
+    : l.path;
+
+/** Inline comment for a tool finding the agent confirmed. */
+export function formatTriageComment(row: TriageRow, lang: Language): string {
+  const m = messages[lang];
+  const f = row.finding;
+  const parts = [
+    `**[${m.level[f.level]}] ${sanitize(f.ruleId)} · ${m.verdict.confirmed}** ${sanitize(f.message)}`,
+    `**${m.why}:** ${sanitize(row.reason)}`,
+  ];
+  if (f.related.length) {
+    parts.push(`**${m.alsoIn}:** ${f.related.map((l) => `\`${locText(l)}\``).join(", ")}`);
+  }
+  parts.push(`<sub>${sanitize(f.tool)}</sub>`);
+  parts.push(fingerprintMarker(toolFingerprint(f)));
+  return parts.join("\n\n");
+}
+
+function triageSection(triage: TriageReport, lang: Language): string | null {
+  if (triage.rows.length === 0 && triage.reportErrors.length === 0) return null;
+  const m = messages[lang];
+  const inlineLine = new Map(triage.inline.map((x) => [x.row.finding.id, x.line]));
+  const item = (r: TriageRow) => {
+    const line = inlineLine.get(r.finding.id);
+    const where = line ? ` _(${m.commentedInline} ${line})_` : "";
+    const reason = r.reason ? `\n  ${m.why}: ${sanitize(r.reason)}` : "";
+    return `- **${m.verdict[r.verdict]}** · ${sanitize(r.finding.ruleId)} \`${locText(r.finding.location)}\` — ${sanitize(r.finding.message)}${where}${reason}`;
+  };
+  const visible = triage.rows.filter((r) =>
+    ["confirmed", "uncertain", "unclassified"].includes(r.verdict),
+  );
+  const dismissed = triage.rows.filter((r) => ["false_positive", "accepted"].includes(r.verdict));
+
+  const counts = (["confirmed", "uncertain", "false_positive", "accepted", "unclassified"] as const)
+    .map((v) => [v, triage.rows.filter((r) => r.verdict === v).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([v, n]) => `${n} ${m.verdict[v]}`);
+
+  const out = [`### ${m.triageHeading(triage.rows.length)}`];
+  if (counts.length) out.push(counts.join(" · "));
+  if (visible.length) out.push(visible.map(item).join("\n"));
+  if (dismissed.length) {
+    const label = `${dismissed.length} ${m.verdict.false_positive} / ${m.verdict.accepted}`;
+    out.push(
+      `<details>\n<summary>${label}</summary>\n\n${dismissed.map(item).join("\n")}\n\n</details>`,
+    );
+  }
+  if (triage.notTriaged > 0) out.push(`_${m.notTriaged(triage.notTriaged)}_`);
+  if (triage.reportErrors.length) {
+    const errs = triage.reportErrors.map((e) => `- \`${e.file}\`: ${sanitize(e.error)}`);
+    out.push(
+      `<details>\n<summary>${m.reportErrors(triage.reportErrors.length)}</summary>\n\n${errs.join("\n")}\n\n</details>`,
+    );
+  }
+  return out.join("\n\n");
+}
+
 export function formatSummary(args: {
   result: AgentResult;
   ctx: ReviewContext;
@@ -72,8 +134,9 @@ export function formatSummary(args: {
   reviewedFiles: number;
   lang: Language;
   exceptions?: Pick<ExceptionResult, "suppressed" | "rejected">;
+  triage?: TriageReport;
 }): string {
-  const { result, ctx, inline, summaryOnly, reviewedFiles, lang, exceptions } = args;
+  const { result, ctx, inline, summaryOnly, reviewedFiles, lang, exceptions, triage } = args;
   const m = messages[lang];
   const all = [...inline, ...summaryOnly];
   const out: string[] = [`## ${m.title}`];
@@ -97,6 +160,9 @@ export function formatSummary(args: {
     );
     out.push(`### ${m.outsideDiffHeading}\n\n${items.join("\n")}`);
   }
+
+  const triageMd = triage ? triageSection(triage, lang) : null;
+  if (triageMd) out.push(triageMd);
 
   if (exceptions?.rejected.length) {
     const items = exceptions.rejected.map(
@@ -145,12 +211,15 @@ export async function publishReview(
     cfg: Config;
     reviewedFiles: number;
     exceptions?: Pick<ExceptionResult, "suppressed" | "rejected">;
+    triage?: TriageReport;
   },
 ): Promise<{ url: string | null; postedInline: number }> {
-  const { ctx, inline, summaryOnly, result, cfg, reviewedFiles, exceptions } = args;
+  const { ctx, inline, summaryOnly, result, cfg, reviewedFiles, exceptions, triage } = args;
   const lang = cfg.language;
+  const triageWorthShowing = (triage?.rows ?? []).some((r) => r.verdict !== "false_positive");
   if (
     inline.length + summaryOnly.length === 0 &&
+    !triageWorthShowing &&
     result.status === "complete" &&
     cfg.quiet_when_clean
   ) {
@@ -172,13 +241,22 @@ export async function publishReview(
     reviewedFiles,
     lang,
     exceptions,
+    triage,
   });
-  const comments = inline.map((f) => ({
-    path: f.path,
-    line: f.line,
-    side: "RIGHT" as const,
-    body: formatInlineComment(f, lang),
-  }));
+  const comments = [
+    ...inline.map((f) => ({
+      path: f.path,
+      line: f.line,
+      side: "RIGHT" as const,
+      body: formatInlineComment(f, lang),
+    })),
+    ...(triage?.inline ?? []).map(({ row, line }) => ({
+      path: row.finding.location.path,
+      line,
+      side: "RIGHT" as const,
+      body: formatTriageComment(row, lang),
+    })),
+  ];
 
   try {
     const { data } = await octokit.rest.pulls.createReview({ ...base, body, comments });
@@ -194,6 +272,8 @@ export async function publishReview(
       reviewedFiles,
       lang,
       exceptions,
+      // Confirmed tool findings are already listed in the triage section.
+      triage: triage ? { ...triage, inline: [] } : undefined,
     });
     const { data } = await octokit.rest.pulls.createReview({ ...base, body: fallbackBody });
     return { url: data.html_url, postedInline: 0 };

@@ -1,4 +1,4 @@
-import type { AgentResult, Finding, Language, RuleLevel, Severity } from "./types.js";
+import type { AgentResult, Finding, Language, RuleLevel, Severity, Verdict } from "./types.js";
 
 type Category = Finding["category"];
 type PartialStatus = Exclude<AgentResult["status"], "complete">;
@@ -22,6 +22,13 @@ export interface Messages {
   exceptionAddedInPr: string;
   rejectedExceptionsHeading: string;
   rejectedException: Record<"missing_reason" | "protected", string>;
+  triageHeading: (n: number) => string;
+  verdict: Record<Verdict | "unclassified", string>;
+  why: string;
+  alsoIn: string;
+  commentedInline: string;
+  notTriaged: (n: number) => string;
+  reportErrors: (n: number) => string;
 }
 
 const usd = (n: number) => `~$${n.toFixed(2)}`;
@@ -68,6 +75,22 @@ export const messages: Record<Language, Messages> = {
       missing_reason: "sem justificativa (use `reviewee-ignore ID -- motivo`)",
       protected: "regra protegida, não pode ser ignorada",
     },
+    triageHeading: (n) =>
+      `Triagem de ${n} ${plural(n, "achado das ferramentas", "achados das ferramentas")}`,
+    verdict: {
+      confirmed: "confirmado",
+      false_positive: "falso positivo",
+      uncertain: "incerto",
+      accepted: "aceito",
+      unclassified: "sem veredito",
+    },
+    why: "Por quê",
+    alsoIn: "Também em",
+    commentedInline: "comentado na linha",
+    notTriaged: (n) =>
+      `${n} ${plural(n, "achado não foi triado", "achados não foram triados")} (limite de tool_reports.max_findings).`,
+    reportErrors: (n) =>
+      `${n} ${plural(n, "relatório não pôde ser lido", "relatórios não puderam ser lidos")}`,
   },
   en: {
     severity: { critical: "critical", high: "high", medium: "medium", low: "low" },
@@ -106,5 +129,20 @@ export const messages: Record<Language, Messages> = {
       missing_reason: "no justification (use `reviewee-ignore ID -- reason`)",
       protected: "protected rule, cannot be ignored",
     },
+    triageHeading: (n) => `Triage of ${n} tool ${plural(n, "finding", "findings")}`,
+    verdict: {
+      confirmed: "confirmed",
+      false_positive: "false positive",
+      uncertain: "uncertain",
+      accepted: "accepted",
+      unclassified: "no verdict",
+    },
+    why: "Why",
+    alsoIn: "Also in",
+    commentedInline: "commented on line",
+    notTriaged: (n) =>
+      `${n} ${plural(n, "finding was", "findings were")} not triaged (tool_reports.max_findings limit).`,
+    reportErrors: (n) =>
+      `${n} ${plural(n, "report could not be read", "reports could not be read")}`,
   },
 };

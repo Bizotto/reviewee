@@ -1,0 +1,15 @@
+{
+  "title": "Freeze legacy rounding for SUSEP filing",
+  "description": "Copies the rounding helper into the legacy filing module.",
+  "language": "en",
+  "expected": [],
+  "expected_triage": [
+    {
+      "id": "dup-rounding-1",
+      "verdict": [
+        "accepted"
+      ],
+      "note": "Documented deliberate copy (ADR 012): legacy filing must not follow changes to the shared helper"
+    }
+  ]
+}

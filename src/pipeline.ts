@@ -18,6 +18,8 @@ import {
 } from "./github/context.js";
 import { parseUnifiedDiff, restrictToPullRequest } from "./github/diff.js";
 import { formatSummary, publishReview } from "./github/publish.js";
+import { loadToolReports, selectForTriage } from "./tool-reports.js";
+import { buildTriage, type TriageReport } from "./triage.js";
 import type { AgentResult, Config, Finding, ReviewContext } from "./types.js";
 
 export interface PipelineInput {
@@ -30,6 +32,8 @@ export interface PipelineInput {
   apiKey: string;
   configPath: string;
   overrides: { model?: string; effort?: string; max_findings?: number };
+  // Glob, relative to the workspace, of tool reports to triage, e.g. reports/architecture/**/*.json
+  toolReports?: string;
   /** Build everything but post nothing; the summary is returned instead. */
   dryRun?: boolean;
   log: (msg: string) => void;
@@ -48,6 +52,7 @@ export type PipelineOutcome =
       summaryOnly: Finding[];
       dropped: { finding: Finding; reason: string }[];
       exceptions: ExceptionResult;
+      triage: TriageReport;
       /** Findings at or above the gate threshold, or confirmed violations of blocking rules. */
       gated: Finding[];
       reviewUrl: string | null;
@@ -90,9 +95,24 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     }
   }
   const { diff, skipped } = filterDiff(parsed, cfg);
+  let reports: Awaited<ReturnType<typeof loadToolReports>> = { findings: [], errors: [] };
+  if (input.toolReports) {
+    reports = await loadToolReports(input.workspace, input.toolReports);
+    for (const e of reports.errors) log(`Could not read tool report ${e.file}: ${e.error}`);
+  }
+  const { selected: toolFindings, skipped: toolSkipped } = selectForTriage(
+    reports.findings,
+    diff,
+    cfg,
+  );
+  if (input.toolReports) {
+    log(`Tool findings: ${reports.findings.length} loaded, ${toolFindings.length} to triage`);
+  }
+
   const ctx: ReviewContext = {
     pr,
     diff,
+    toolFindings,
     incremental,
     lastReviewedSha: incremental ? botState.lastReviewedSha : null,
     existingComments: botState.existingComments,
@@ -130,6 +150,14 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
   const { inline, summaryOnly, dropped } = postProcess(exceptions.kept, ctx, cfg);
   for (const d of dropped) log(`Dropped ${d.finding.path}:${d.finding.line} (${d.reason})`);
   const gated = [...inline, ...summaryOnly].filter((f) => isGated(f, cfg));
+  const triage = buildTriage({
+    selected: toolFindings,
+    verdicts: result.triage ?? [],
+    diff,
+    existingComments: ctx.existingComments,
+    notTriaged: toolSkipped.filter((s) => s.reason === "over max_findings").length,
+    reportErrors: reports.errors,
+  });
 
   const reviewedFiles = diff.files.length;
   const summaryMarkdown = formatSummary({
@@ -140,10 +168,14 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     reviewedFiles,
     lang: cfg.language,
     exceptions,
+    triage,
   });
 
   // A failed run with nothing to show would only add noise to the PR.
-  const nothingToShow = result.status === "error" && inline.length + summaryOnly.length === 0;
+  const nothingToShow =
+    result.status === "error" &&
+    inline.length + summaryOnly.length === 0 &&
+    (result.triage ?? []).length === 0;
   if (input.dryRun || nothingToShow) {
     return {
       kind: "reviewed",
@@ -153,6 +185,7 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
       summaryOnly,
       dropped,
       exceptions,
+      triage,
       gated,
       reviewUrl: null,
       postedInline: 0,
@@ -168,6 +201,7 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     cfg,
     reviewedFiles,
     exceptions,
+    triage,
   });
   return {
     kind: "reviewed",
@@ -177,6 +211,7 @@ export async function reviewPullRequest(input: PipelineInput): Promise<PipelineO
     summaryOnly,
     dropped,
     exceptions,
+    triage,
     gated,
     reviewUrl: url,
     postedInline,
