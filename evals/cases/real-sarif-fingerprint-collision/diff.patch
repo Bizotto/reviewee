@@ -1,0 +1,31 @@
+diff --git a/src/sarif.ts b/src/sarif.ts
+index 709da14..e906e4b 100644
+--- a/src/sarif.ts
++++ b/src/sarif.ts
+@@ -1,8 +1,9 @@
+ import type { SarifResult, ToolFinding } from "./types.js";
+ 
+ export function toFinding(r: SarifResult): ToolFinding {
++  const fingerprint = Object.values(r.partialFingerprints ?? {})[0];
+   return {
+-    id: `${r.ruleId}:${r.location.path}:${r.location.startLine}`,
++    id: fingerprint ?? `${r.ruleId}:${r.location.path}:${r.location.startLine}`,
+     ruleId: r.ruleId,
+     path: r.location.path,
+     line: r.location.startLine,
+@@ -10,6 +11,14 @@ export function toFinding(r: SarifResult): ToolFinding {
+   };
+ }
+ 
++/** Findings of every report; the same finding in two reports is kept once. */
+ export function loadFindings(reports: SarifResult[][]): ToolFinding[] {
+-  return reports.flat().map(toFinding);
++  const seen = new Set<string>();
++  const out: ToolFinding[] = [];
++  for (const f of reports.flat().map(toFinding)) {
++    if (seen.has(f.id)) continue;
++    seen.add(f.id);
++    out.push(f);
++  }
++  return out;
+ }

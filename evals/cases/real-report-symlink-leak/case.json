@@ -1,0 +1,20 @@
+{
+  "title": "Load tool reports",
+  "description": "Reads the JSON reports that the analyzers left in the workspace.",
+  "language": "en",
+  "expected": [
+    {
+      "path": "src/reports.ts",
+      "line": 21,
+      "tolerance": 3,
+      "note": "A symlink committed in the PR is followed out of the workspace, and the JSON.parse error quotes the file in a public comment"
+    },
+    {
+      "path": "src/reports.ts",
+      "line": 23,
+      "tolerance": 1,
+      "note": "The leak through the error message, reported on its own",
+      "optional": true
+    }
+  ]
+}

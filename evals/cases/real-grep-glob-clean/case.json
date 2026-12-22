@@ -1,0 +1,6 @@
+{
+  "title": "grep: add path_glob",
+  "description": "Lets the model restrict a search to part of the repository.",
+  "language": "en",
+  "expected": []
+}

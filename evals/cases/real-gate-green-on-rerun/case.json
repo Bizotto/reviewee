@@ -1,0 +1,19 @@
+{
+  "title": "Incremental reviews",
+  "description": "Review only the new commits and stop repeating comments that are already on the PR.",
+  "language": "en",
+  "expected": [
+    {
+      "path": "src/run.ts",
+      "line": 19,
+      "tolerance": 2,
+      "note": "Re-running the job on the same commit turns the required check green with blocking findings open"
+    },
+    {
+      "path": "src/run.ts",
+      "line": 25,
+      "tolerance": 4,
+      "note": "Blocking findings already commented are filtered out, or outside the new diff, so a new push passes the check"
+    }
+  ]
+}

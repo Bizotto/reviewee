@@ -1,0 +1,20 @@
+diff --git a/src/run.ts b/src/run.ts
+index bef21b4..5630776 100644
+--- a/src/run.ts
++++ b/src/run.ts
+@@ -14,8 +14,13 @@ export async function run(
+   headSha: string,
+   review: (diff: string) => Promise<Finding[]>,
+ ): Promise<Outcome> {
+-  const diff = await fetchDiff(null, headSha);
+-  const findings = await review(diff);
++  const last = lastReviewedSha(await fetchReviews());
++  if (last === headSha) {
++    return { failed: false, message: "no new changes since the last review" };
++  }
++  const diff = await fetchDiff(last, headSha);
++  const known = new Set(openComments(await fetchComments()).map((c) => `${c.path}:${c.title}`));
++  const findings = (await review(diff)).filter((f) => !known.has(`${f.path}:${f.title}`));
+   await postReview(findings, shaMarker(headSha));
+   const blocking = findings.filter(isBlocking);
+   return { failed: blocking.length > 0, message: `${blocking.length} blocking finding(s)` };

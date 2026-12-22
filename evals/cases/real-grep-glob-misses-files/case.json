@@ -1,0 +1,19 @@
+{
+  "title": "grep: add path_glob",
+  "description": "Lets the model restrict a search to part of the repository.",
+  "language": "en",
+  "expected": [
+    {
+      "path": "src/grep.ts",
+      "line": 17,
+      "tolerance": 1,
+      "note": "-P became -E: POSIX extended regexes have no \\d or lookaheads, so JavaScript-style patterns silently match nothing"
+    },
+    {
+      "path": "src/grep.ts",
+      "line": 18,
+      "tolerance": 1,
+      "note": "Without :(glob), git's src/**/*.ts needs a directory in between, so files directly under src are missed"
+    }
+  ]
+}

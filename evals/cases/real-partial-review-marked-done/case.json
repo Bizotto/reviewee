@@ -1,0 +1,13 @@
+{
+  "title": "Post partial reviews",
+  "description": "When the agent stops early we now post what it found, with a warning.",
+  "language": "en",
+  "expected": [
+    {
+      "path": "src/summary.ts",
+      "line": 11,
+      "tolerance": 7,
+      "note": "A partial review records the head commit as reviewed, so the next run skips code nobody looked at"
+    }
+  ]
+}

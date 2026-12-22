@@ -1,0 +1,6 @@
+{
+  "title": "Post partial reviews",
+  "description": "When the agent stops early we now post what it found, with a warning.",
+  "language": "en",
+  "expected": []
+}

@@ -1,0 +1,21 @@
+diff --git a/src/grep.ts b/src/grep.ts
+index a4eafec..766578d 100644
+--- a/src/grep.ts
++++ b/src/grep.ts
+@@ -9,8 +9,14 @@ export const grepTool = {
+     "the search, e.g. 'src/**/*.ts' for every TypeScript file under src, at any depth.",
+ };
+ 
+-export async function grep(workspace: string, pattern: string): Promise<string> {
+-  const res = await execGit(["grep", "-n", "-I", "-P", "-e", pattern], workspace);
++export async function grep(
++  workspace: string,
++  pattern: string,
++  pathGlob?: string,
++): Promise<string> {
++  const args = ["grep", "-n", "-I", "-P", "-e", pattern];
++  if (pathGlob) args.push("--", `:(glob)${pathGlob}`);
++  const res = await execGit(args, workspace);
+   if (res.code > 1) throw new Error(`grep failed: ${res.stderr.trim()}`);
+   const lines = res.stdout.split("\n").filter(Boolean);
+   if (lines.length === 0) return "No matches.";

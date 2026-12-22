@@ -1,0 +1,15 @@
+diff --git a/src/summary.ts b/src/summary.ts
+index 44bb0e9..e632a63 100644
+--- a/src/summary.ts
++++ b/src/summary.ts
+@@ -3,7 +3,9 @@ import type { AgentResult } from "./types.js";
+ 
+ export function formatSummary(result: AgentResult, headSha: string): string {
+   const out = ["## Review"];
+-  if (result.status !== "complete") return "";
++  if (result.status !== "complete") {
++    out.push(`> The review stopped early (${result.status}) and may be incomplete.`);
++  }
+   out.push(result.summary);
+   out.push(`${result.findings.length} finding(s)`);
+   out.push(shaMarker(headSha));
