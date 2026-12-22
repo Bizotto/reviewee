@@ -1,0 +1,15 @@
+diff --git a/src/filing/legacy-susep-2025.ts b/src/filing/legacy-susep-2025.ts
+new file mode 100644
+index 0000000..c87879e
+--- /dev/null
++++ b/src/filing/legacy-susep-2025.ts
+@@ -0,0 +1,9 @@
++/**
++ * Rounding approved in the 2025 SUSEP filing. Deliberately frozen copy of roundPremium:
++ * see docs/adr/012-freeze-legacy-filing-rounding.md before changing or deduplicating it.
++ */
++export function legacyFilingRound(value: number): number {
++  const cents = value * 100;
++  const rounded = cents >= 0 ? Math.floor(cents + 0.5) : Math.ceil(cents - 0.5);
++  return rounded / 100;
++}

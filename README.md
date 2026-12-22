@@ -46,14 +46,15 @@ Check out `head.sha`, not the default merge commit, so the files the agent reads
 
 ### Inputs
 
-| Input               | Default             | Description                                   |
-| ------------------- | ------------------- | --------------------------------------------- |
-| `anthropic_api_key` | (required)          | Anthropic API key                             |
-| `github_token`      | `github.token`      | Token used to read the PR and post the review |
-| `model`             | from config         | Overrides `model`                             |
-| `effort`            | from config         | Overrides `effort`                            |
-| `max_findings`      | from config         | Overrides `max_findings`                      |
-| `config_path`       | `.review-agent.yml` | Config file location                          |
+| Input               | Default             | Description                                                                            |
+| ------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| `anthropic_api_key` | (required)          | Anthropic API key                                                                      |
+| `github_token`      | `github.token`      | Token used to read the PR and post the review                                          |
+| `model`             | from config         | Overrides `model`                                                                      |
+| `effort`            | from config         | Overrides `effort`                                                                     |
+| `max_findings`      | from config         | Overrides `max_findings`                                                               |
+| `tool_reports`      | (none)              | Glob of tool reports to triage (SARIF or CI-force-arq JSON), relative to the workspace |
+| `config_path`       | `.review-agent.yml` | Config file location                                                                   |
 
 Outputs: `findings_count`, `review_url`.
 
@@ -105,6 +106,37 @@ doThing(); // reviewee-ignore performance -- runs once at startup
 - Exceptions are processed by the action after the review, not by the model, so a comment can't talk the agent out of a finding.
 - A missing reason (under 10 characters) means no suppression. Protected rules and the `security` and `data-loss` categories can never be suppressed.
 - Every suppression is listed in the review summary, marked when the comment was added by the same PR, so a human can challenge it.
+
+### Triage of tool findings
+
+Deterministic tools are good at objective rules and bad at context: a duplication detector can't tell whether two blocks that look alike carry the same responsibility. Point the action at their reports and the agent triages each finding, reading the code at the location and at every related location:
+
+| Verdict          | Meaning                                         | Shown as                                                          |
+| ---------------- | ----------------------------------------------- | ----------------------------------------------------------------- |
+| `confirmed`      | A real problem                                  | Inline comment on the diff line, when the location is in the diff |
+| `uncertain`      | The code doesn't settle it                      | Listed in the summary for a human to decide                       |
+| `false_positive` | The tool matched something that isn't a problem | Collapsed list with the reason                                    |
+| `accepted`       | Deliberate and justified in the code or docs    | Collapsed list with the reason                                    |
+
+```yaml
+# after the tool wrote its reports in the same job (or downloaded them as an artifact)
+- uses: Bizotto/reviewee@v1
+  with:
+    anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+    tool_reports: reports/architecture/**/*.json
+```
+
+- **Formats:** SARIF 2.1.0 (ESLint, jscpd and most analyzers) and the JSON written by CI-force-arq / Architecture Guard (`reports/architecture/<project>/<check>.json`), whose duplication hint ("Também em: ...") becomes the related locations.
+- **What gets triaged:** by default, `warning` findings in files of the reviewed diff, up to 20. Errors are the tool's own gate and stay out unless you add them to `tool_reports.triage`.
+- **Triage is advisory.** It never enters the gate: a `confirmed` verdict doesn't block and a `false_positive` doesn't unblock. If the tool fails the job on its own, that stays as it is, so make its consultative findings warnings and keep only objective rules as errors.
+- Report contents are treated as untrusted. Paths must be repo-relative and texts are capped.
+
+```yaml
+# .review-agent.yml
+tool_reports:
+  triage: [warning] # error | warning | info
+  max_findings: 20
+```
 
 ## Security
 

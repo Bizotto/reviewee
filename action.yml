@@ -22,6 +22,10 @@ inputs:
   max_findings:
     description: "Maximum number of findings to post. Overrides the config file."
     required: false
+  tool_reports:
+    description: "Glob of tool reports to triage, relative to the workspace (CI-force-arq JSON or SARIF), e.g. reports/architecture/**/*.json."
+    required: false
+    default: ""
   config_path:
     description: "Path to the config file in the reviewed repository."
     required: false

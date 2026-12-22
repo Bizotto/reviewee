@@ -66,6 +66,7 @@ async function run(): Promise<void> {
     workspace,
     apiKey,
     configPath: core.getInput("config_path") || ".review-agent.yml",
+    toolReports: core.getInput("tool_reports").trim() || undefined,
     overrides: {
       model: core.getInput("model") || undefined,
       effort: core.getInput("effort") || undefined,
@@ -85,7 +86,7 @@ async function report(outcome: PipelineOutcome): Promise<void> {
     return;
   }
 
-  const { cfg, result, inline, summaryOnly, gated, reviewUrl } = outcome;
+  const { cfg, result, inline, summaryOnly, gated, reviewUrl, triage } = outcome;
   core.setOutput("findings_count", inline.length + summaryOnly.length);
   core.setOutput("review_url", reviewUrl ?? "");
 
@@ -128,6 +129,11 @@ async function report(outcome: PipelineOutcome): Promise<void> {
         `${Math.round(result.durationMs / 1000)}s`,
       ],
     ])
+    .addRaw(
+      triage.rows.length
+        ? `\nTool findings triaged: ${triage.rows.length} (${triage.rows.filter((r) => r.verdict === "confirmed").length} confirmed)\n`
+        : "",
+    )
     .addRaw(reviewUrl ? `\n[Open review](${reviewUrl})\n` : "\nNo review posted.\n")
     .write();
 }

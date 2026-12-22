@@ -3,6 +3,7 @@
  *
  *   GITHUB_TOKEN=... ANTHROPIC_API_KEY=... npm run review:local -- \
  *     --repo owner/name --pr 12 --workspace ../name [--post] [--model ...] [--effort ...]
+ *     [--tool-reports <glob of CI-force-arq JSON or SARIF reports, relative to the workspace>]
  *
  * Without --post it is a dry run: nothing is written to GitHub and the
  * review summary is printed. The workspace must be a checkout of the PR head.
@@ -19,6 +20,7 @@ const { values } = parseArgs({
     config: { type: "string", default: ".review-agent.yml" },
     model: { type: "string" },
     effort: { type: "string" },
+    "tool-reports": { type: "string" },
     post: { type: "boolean", default: false },
   },
 });
@@ -45,6 +47,7 @@ const outcome = await reviewPullRequest({
   apiKey,
   configPath: values.config ?? ".review-agent.yml",
   overrides: { model: values.model, effort: values.effort },
+  toolReports: values["tool-reports"],
   dryRun: !values.post,
   log: (msg) => console.error(`[review-agent] ${msg}`),
 });

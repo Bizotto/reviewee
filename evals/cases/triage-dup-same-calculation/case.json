@@ -1,0 +1,15 @@
+{
+  "title": "Preço do seguro residencial",
+  "description": "Adiciona o cálculo do prêmio residencial.",
+  "language": "pt-BR",
+  "expected": [],
+  "expected_triage": [
+    {
+      "id": "dup-loyalty-1",
+      "verdict": [
+        "confirmed"
+      ],
+      "note": "Mesmo desconto de fidelidade da companhia copiado em três produtos"
+    }
+  ]
+}

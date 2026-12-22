@@ -1,0 +1,29 @@
+{
+  "project": "eval-app",
+  "check": "duplication",
+  "mode": "changed",
+  "base": null,
+  "status": "passed",
+  "totals": {
+    "error": 0,
+    "warn": 1,
+    "info": 0
+  },
+  "findings": [
+    {
+      "rule": "duplication",
+      "severity": "warn",
+      "file": "src/migration/migrate-policy-flow.ts",
+      "line": 5,
+      "endLine": 10,
+      "message": "Trecho repetido 3 vezes. Avalie se representam a mesma responsabilidade.",
+      "hint": "Também em: src/quotes/create-quote-flow.ts:5-10, src/quotes/edit-quote-flow.ts:5-10. Destino sugerido: shared/.",
+      "check": "duplication",
+      "code": "ARCH-DUP-001",
+      "fingerprint": "dup-journeys-1"
+    }
+  ],
+  "exceptions": [],
+  "preexisting": [],
+  "eliminated": 0
+}

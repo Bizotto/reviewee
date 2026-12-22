@@ -105,6 +105,16 @@ export const ConfigSchema = z
       .prefault({}),
     /** Free-form, repo-specific review instructions. */
     instructions: z.string().default(""),
+    /** Triage of findings from deterministic tools (CI-force-arq JSON, SARIF). */
+    tool_reports: z
+      .object({
+        /** Tool levels the agent triages. Errors are the tool's own gate and stay out by default. */
+        triage: z.array(z.enum(["error", "warning", "info"])).default(["warning"]),
+        /** Most tool findings triaged per review; the rest are listed as not triaged. */
+        max_findings: z.number().int().min(1).max(100).default(20),
+      })
+      .strict()
+      .prefault({}),
     /** Repository rules checked in addition to the built-in bug review. Opt-in. */
     rules: z
       .array(RuleSchema)
@@ -242,6 +252,51 @@ export interface ExistingBotComment {
   fingerprint: string;
 }
 
+// ---------------------------------------------------------------------------
+// Tool findings (deterministic tools whose results the agent triages)
+// ---------------------------------------------------------------------------
+
+export type ToolLevel = "error" | "warning" | "info";
+
+export interface ToolLocation {
+  path: string;
+  startLine?: number;
+  endLine?: number;
+}
+
+/** A finding from a deterministic tool, normalized from its report format. */
+export interface ToolFinding {
+  /** Stable id from the tool (fingerprint), or a hash of its fields. */
+  id: string;
+  /** e.g. "ci-force-arq/duplication" or a SARIF driver name. */
+  tool: string;
+  ruleId: string;
+  level: ToolLevel;
+  location: ToolLocation;
+  message: string;
+  hint?: string;
+  /** Other places involved, e.g. the other copies of a duplicated block. */
+  related: ToolLocation[];
+}
+
+export const VERDICTS = ["confirmed", "false_positive", "uncertain", "accepted"] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+/** Input schema of the `classify_tool_finding` tool. */
+export const TriageSchema = z
+  .object({
+    id: z.string().min(1).describe("The tool finding id, exactly as listed"),
+    verdict: z
+      .enum(VERDICTS)
+      .describe(
+        "confirmed: a real problem; false_positive: the tool matched something that is not a problem; uncertain: the code does not settle it; accepted: deliberate and justified in the code or docs",
+      ),
+    reason: z.string().min(1).describe("One or two sentences citing what in the code decided it"),
+  })
+  .strict();
+
+export type Triage = z.infer<typeof TriageSchema>;
+
 export interface ReviewContext {
   pr: PullRequestInfo;
   /** Diff actually under review (full PR diff, or incremental delta). */
@@ -252,6 +307,8 @@ export interface ReviewContext {
   existingComments: ExistingBotComment[];
   /** Files skipped by the filter, with reason. Shown in the summary. */
   skippedFiles: { path: string; reason: string }[];
+  /** Tool findings selected for triage. Absent or empty when no reports were given. */
+  toolFindings?: ToolFinding[];
 }
 
 // ---------------------------------------------------------------------------
@@ -277,6 +334,8 @@ export interface AgentResult {
   estimatedCostUsd: number;
   durationMs: number;
   model: string;
+  /** Verdicts on ctx.toolFindings, one per classified finding. */
+  triage?: Triage[];
 }
 
 // ---------------------------------------------------------------------------

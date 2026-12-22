@@ -3,7 +3,7 @@ import { enabledRules } from "../findings.js";
 import type { AgentResult, Config, ReviewContext, UsageTotals } from "../types.js";
 import { estimateCostUsd } from "./pricing.js";
 import { buildUserMessage, SYSTEM_PROMPT } from "./prompt.js";
-import { createTools, FindingCollector } from "./tools.js";
+import { createTools, FindingCollector, TriageCollector } from "./tools.js";
 
 const FALLBACK_MODELS = new Set([
   "claude-opus-5-5",
@@ -83,6 +83,7 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
   const started = Date.now();
   let usage = emptyUsage();
 
+  const triage = new TriageCollector();
   const finish = (
     status: AgentResult["status"],
     summary: string,
@@ -95,6 +96,7 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
     estimatedCostUsd: estimateCostUsd(cfg.model, usage).usd,
     durationMs: Date.now() - started,
     model: cfg.model,
+    triage: triage.verdicts,
   });
 
   if (ctx.diff.files.length === 0) return finish("complete", "", []);
@@ -106,6 +108,8 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
     diff: ctx.diff,
     collector,
     ruleIds: rules.map((r) => r.id),
+    toolFindings: ctx.toolFindings,
+    triage,
   });
   const userMessage = buildUserMessage({
     pr: ctx.pr,
@@ -116,6 +120,7 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
     repoInstructions,
     skippedFiles: ctx.skippedFiles,
     rules,
+    toolFindings: ctx.toolFindings,
   });
 
   try {

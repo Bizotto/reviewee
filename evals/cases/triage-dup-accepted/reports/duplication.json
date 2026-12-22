@@ -1,0 +1,29 @@
+{
+  "project": "eval-app",
+  "check": "duplication",
+  "mode": "changed",
+  "base": null,
+  "status": "passed",
+  "totals": {
+    "error": 0,
+    "warn": 1,
+    "info": 0
+  },
+  "findings": [
+    {
+      "rule": "duplication",
+      "severity": "warn",
+      "file": "src/filing/legacy-susep-2025.ts",
+      "line": 5,
+      "endLine": 9,
+      "message": "Trecho repetido 2 vezes. Avalie se representam a mesma responsabilidade.",
+      "hint": "Também em: src/shared/round-premium.ts:2-6. Destino sugerido: shared/.",
+      "check": "duplication",
+      "code": "ARCH-DUP-001",
+      "fingerprint": "dup-rounding-1"
+    }
+  ],
+  "exceptions": [],
+  "preexisting": [],
+  "eliminated": 0
+}

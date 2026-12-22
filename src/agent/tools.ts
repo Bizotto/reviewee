@@ -7,7 +7,14 @@ import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema
 import { ToolError } from "@anthropic-ai/sdk/resources/beta/messages";
 import { z } from "zod";
 import { annotateWithLineNumbers } from "../github/diff.js";
-import { type Finding, FindingSchema, type ParsedDiff } from "../types.js";
+import {
+  type Finding,
+  FindingSchema,
+  type ParsedDiff,
+  type ToolFinding,
+  type Triage,
+  TriageSchema,
+} from "../types.js";
 import { isBlockedPath, readTextFile, resolveInWorkspace, SandboxError } from "./sandbox.js";
 
 const MAX_DIFF_CHARS = 60_000;
@@ -32,6 +39,19 @@ export class FindingCollector {
       );
     }
     this.findings.push(f);
+  }
+}
+
+/** Verdicts on tool findings, one per id; a later call for the same id replaces the earlier one. */
+export class TriageCollector {
+  private readonly byId = new Map<string, Triage>();
+
+  get verdicts(): Triage[] {
+    return [...this.byId.values()];
+  }
+
+  set(t: Triage): void {
+    this.byId.set(t.id, t);
   }
 }
 
@@ -120,6 +140,9 @@ export interface ToolDeps {
   collector: FindingCollector;
   /** IDs of enabled repository rules; report_finding rejects any other rule_id. */
   ruleIds?: string[];
+  /** Tool findings to triage; classify_tool_finding is only offered when there are some. */
+  toolFindings?: ToolFinding[];
+  triage?: TriageCollector;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous tool inputs, as the SDK types them
@@ -309,6 +332,34 @@ export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
   // the Zod schema still enforces them when the runner parses each call.
   // biome-ignore lint/suspicious/noExplicitAny: heterogeneous tool inputs, as the SDK types them
   const tools: BetaRunnableTool<any>[] = [getDiff, readFile, grep, listDir, reportFinding];
+
+  const toolFindings = new Map((deps.toolFindings ?? []).map((f) => [f.id, f]));
+  const triage = deps.triage;
+  if (toolFindings.size > 0 && triage) {
+    tools.push(
+      betaZodTool({
+        name: "classify_tool_finding",
+        description:
+          "Record your verdict on one finding from a deterministic tool listed in the user message. Read the code at its location and at every related location first. Use confirmed only for a real problem you traced in the code, false_positive when the tool matched something that is not a problem (for example code that looks alike but has different responsibilities), uncertain when the code does not settle it, accepted when the code or docs show the choice is deliberate and justified. Call it once per listed finding; calling again for the same id replaces the verdict.",
+        inputSchema: TriageSchema,
+        strict: true,
+        run: async (t) => {
+          if (!toolFindings.has(t.id)) {
+            throw new ToolError(
+              `Unknown tool finding id "${t.id}". Valid ids: ${[...toolFindings.keys()].join(", ")}`,
+            );
+          }
+          triage.set(t);
+          const left = [...toolFindings.keys()].filter(
+            (id) => !triage.verdicts.some((v) => v.id === id),
+          );
+          return left.length === 0
+            ? "Recorded. Every tool finding has a verdict."
+            : `Recorded. ${left.length} tool finding(s) still without a verdict: ${left.join(", ")}`;
+        },
+      }),
+    );
+  }
   return tools.map((tool) =>
     "input_schema" in tool
       ? {
