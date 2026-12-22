@@ -171,7 +171,11 @@ describe("reviewPullRequest (e2e with fakes)", () => {
       },
     ];
     const { outcome } = await run(undefined, fakeClient(finding), { reviews });
-    expect(outcome).toEqual({ kind: "skipped", reason: "no new changes since the last review" });
+    expect(outcome).toMatchObject({
+      kind: "skipped",
+      reason: "no new changes since the last review",
+      openGate: [],
+    });
   });
 
   it("applies repository rules from the base commit: level from config, blocking gate", async () => {

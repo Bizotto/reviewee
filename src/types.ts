@@ -248,8 +248,39 @@ export interface PullRequestInfo {
 export interface ExistingBotComment {
   id: number;
   path: string;
+  /** Line in the current head, or null once the commented code changed (outdated). */
   line: number | null;
   fingerprint: string;
+  /** What the comment reported. Absent on comments posted before v1.3 and on tool triage. */
+  meta?: CommentMeta;
+  title?: string;
+  url?: string;
+  /** Someone resolved the review thread. */
+  resolved?: boolean;
+}
+
+export interface CommentMeta {
+  /** Rule id, or built-in category. */
+  target: string;
+  severity: Severity;
+  /** The finding entered the gate when it was posted. */
+  gated: boolean;
+}
+
+/** A gated finding that has no inline comment to track it, kept in the review summary. */
+export interface StoredFinding {
+  path: string;
+  line: number;
+  target: string;
+  severity: Severity;
+  title: string;
+}
+
+/** What a completed review leaves for the next one, next to the reviewed SHA. */
+export interface ReviewState {
+  /** Files left out by max_diff_lines; still to be reviewed. */
+  pending: string[];
+  openGate: StoredFinding[];
 }
 
 // ---------------------------------------------------------------------------
@@ -328,10 +359,19 @@ export interface AgentResult {
   /** Model's closing summary text (2-4 lines). */
   summary: string;
   /** "complete", or why the run ended early. */
-  status: "complete" | "max_turns" | "max_tokens" | "refusal" | "error";
+  status:
+    | "complete"
+    | "max_turns"
+    | "max_tokens"
+    | "context_window"
+    | "refusal"
+    | "interrupted"
+    | "error";
   usage: UsageTotals;
   /** Estimated USD cost, from usage and the model's price table. */
   estimatedCostUsd: number;
+  /** False when the model has no known price, so the estimate uses another model's. */
+  costKnown?: boolean;
   durationMs: number;
   model: string;
   /** Verdicts on ctx.toolFindings, one per classified finding. */
@@ -347,5 +387,14 @@ export const MARKER_PREFIX = "review-agent";
 export const fingerprintMarker = (fp: string) => `<!-- ${MARKER_PREFIX}:fp=${fp} -->`;
 /** `<!-- review-agent:sha=<sha> -->` on the review summary body. */
 export const shaMarker = (sha: string) => `<!-- ${MARKER_PREFIX}:sha=${sha} -->`;
+/** `<!-- review-agent:meta=<target>:<severity>:<gate|open> -->` on inline comments of findings. */
+export const metaMarker = (m: CommentMeta) =>
+  `<!-- ${MARKER_PREFIX}:meta=${m.target}:${m.severity}:${m.gated ? "gate" : "open"} -->`;
+/** `<!-- review-agent:state=<encoded json> -->` on the review summary body, before the SHA. */
+export const stateMarker = (s: ReviewState) =>
+  `<!-- ${MARKER_PREFIX}:state=${encodeURIComponent(JSON.stringify(s)).replaceAll("-", "%2D")} -->`;
+export const META_RE =
+  /<!-- review-agent:meta=([A-Za-z0-9-]+):(critical|high|medium|low):(gate|open) -->/;
+export const STATE_RE = /<!-- review-agent:state=([^\s>]+) -->/;
 export const FINGERPRINT_RE = /<!-- review-agent:fp=([a-f0-9]+) -->/;
 export const SHA_RE = /<!-- review-agent:sha=([a-f0-9]{7,40}) -->/;

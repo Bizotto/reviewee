@@ -5,6 +5,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaRunnableTool } from "@anthropic-ai/sdk/lib/tools/BetaRunnableTool";
 import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
 import { ToolError } from "@anthropic-ai/sdk/resources/beta/messages";
+import { braceExpand, minimatch } from "minimatch";
 import { z } from "zod";
 import { annotateWithLineNumbers } from "../github/diff.js";
 import {
@@ -100,7 +101,33 @@ function execGit(
   });
 }
 
-async function walkGrep(root: string, re: RegExp, glob: string | undefined): Promise<string[]> {
+/**
+ * Normalizes the model's path_glob so `git grep` and the walker match the same files, the way
+ * the model expects: braces expand, a pattern without a slash matches at any depth, `**` spans
+ * zero or more directories, brackets are literal (`app/[id]/page.tsx`), and a plain path is a
+ * file or a whole directory.
+ */
+function expandGlob(glob: string): { pattern: string; literal: boolean }[] {
+  return braceExpand(glob.replace(/^\.\//, "").replace(/\/$/, "")).map((g) =>
+    /[*?]/.test(g)
+      ? { pattern: (g.includes("/") ? g : `**/${g}`).replace(/[[\]]/g, "\\$&"), literal: false }
+      : { pattern: g, literal: true },
+  );
+}
+
+function matchesGlobs(rel: string, globs: ReturnType<typeof expandGlob>): boolean {
+  return globs.some(({ pattern, literal }) =>
+    literal
+      ? pattern === "." || rel === pattern || rel.startsWith(`${pattern}/`)
+      : minimatch(rel, pattern, { dot: true }),
+  );
+}
+
+async function walkGrep(
+  root: string,
+  re: RegExp,
+  globs: ReturnType<typeof expandGlob> | undefined,
+): Promise<string[]> {
   const out: string[] = [];
   const skip = new Set([".git", "node_modules", "dist"]);
   async function walk(dir: string): Promise<void> {
@@ -114,7 +141,7 @@ async function walkGrep(root: string, re: RegExp, glob: string | undefined): Pro
       if (e.isDirectory()) {
         if (!skip.has(e.name)) await walk(abs);
       } else if (e.isFile()) {
-        if (isBlockedPath(rel) || (glob && !path.matchesGlob(rel, glob))) continue;
+        if (isBlockedPath(rel) || (globs && !matchesGlobs(rel, globs))) continue;
         let text: string;
         try {
           const info = await stat(abs);
@@ -212,9 +239,9 @@ export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
   const grep = betaZodTool({
     name: "grep",
     description:
-      "Search the repository with a regular expression (extended regex, one line per match as path:line:text). Use it to find callers, definitions and other usages of a symbol touched by the diff. Optional `path_glob` restricts files (e.g. 'src/**/*.ts'). Returns at most 100 matches; binary files and secrets are skipped.",
+      "Search the repository with a regular expression (JavaScript/Perl syntax: \\d, \\w, \\b, lookaheads; one line per match as path:line:text). Use it to find callers, definitions and other usages of a symbol touched by the diff. Optional `path_glob` restricts files (e.g. 'src/**/*.ts', '*.{ts,tsx}' at any depth, or a directory). Returns at most 100 matches; binary files and secrets are skipped.",
     inputSchema: z.object({
-      pattern: z.string().min(1).describe("Extended regular expression"),
+      pattern: z.string().min(1).describe("Regular expression, JavaScript/Perl syntax"),
       path_glob: z.string().optional().describe("Glob limiting which files are searched"),
     }),
     strict: true,
@@ -231,14 +258,18 @@ export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
       ) {
         throw new ToolError("Invalid path_glob; use a relative glob like 'src/**/*.ts'");
       }
+      const globs = path_glob ? expandGlob(path_glob) : undefined;
       let lines: string[] | null = null;
       try {
-        const args = ["grep", "-n", "-I", "-E", "--no-color", "-e", pattern];
-        if (path_glob) args.push("--", path_glob);
+        // -P, not -E: POSIX regexes have no \d and would silently match nothing.
+        const args = ["grep", "-n", "-I", "-P", "--no-color", "-e", pattern];
+        if (globs) {
+          args.push("--", ...globs.map((g) => `:(${g.literal ? "literal" : "glob"})${g.pattern}`));
+        }
         const res = await execGit(args, workspace);
         if (res.code === 0) lines = res.stdout.split("\n").filter(Boolean);
         else if (res.code === 1) lines = [];
-        else if (!/not a git repository/i.test(res.stderr)) {
+        else if (!/not a git repository|Perl-compatible/i.test(res.stderr)) {
           throw new ToolError(
             `grep failed: ${res.stderr.trim().slice(0, 300) || `exit ${res.code}`}`,
           );
@@ -249,7 +280,7 @@ export function createTools(deps: ToolDeps): BetaRunnableTool<any>[] {
         if ((err as { killed?: boolean }).killed)
           throw new ToolError("grep timed out; use a narrower pattern or path_glob");
       }
-      if (lines === null) lines = await walkGrep(workspace, re, path_glob);
+      if (lines === null) lines = await walkGrep(workspace, re, globs);
       lines = lines.filter((l) => !isBlockedPath(l.split(":", 1)[0] ?? ""));
       if (lines.length === 0) return "No matches.";
       const shown = lines

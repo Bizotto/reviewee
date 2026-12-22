@@ -45,9 +45,24 @@ describe("resolveInWorkspace", () => {
     [".npmrc"],
     [".netrc"],
     ["a\0b"],
+    [".envrc"],
+    ["id_ed25519"],
+    ["credentials.json"],
+    [".aws/credentials"],
+    [".docker/config.json"],
+    [".ssh/known_hosts"],
+    ["certs/server.p12"],
+    [".pypirc"],
   ])("rejects %j", async (p) => {
     await expect(resolveInWorkspace(root, p)).rejects.toBeInstanceOf(SandboxError);
   });
+
+  it.each([["src/credentials.ts"], [".docker/Dockerfile"], [".aws/task-definition.json"]])(
+    "accepts %j, which only looks like a secret",
+    async (p) => {
+      await expect(resolveInWorkspace(root, p)).resolves.toBeTruthy();
+    },
+  );
 
   it("rejects a symlink pointing outside the root", async () => {
     await symlink(outside, path.join(root, "link"));

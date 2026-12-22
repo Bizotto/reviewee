@@ -1,5 +1,7 @@
 import type { ExceptionResult } from "../exceptions.js";
-import { fingerprint } from "../findings.js";
+import { TOO_LARGE } from "../filter.js";
+import { fingerprint, isGated } from "../findings.js";
+import { type OpenFinding, toStored } from "../gate.js";
 import { messages } from "../i18n.js";
 import { type TriageReport, type TriageRow, toolFingerprint } from "../triage.js";
 import {
@@ -10,13 +12,24 @@ import {
   type Language,
   LEVEL_SEVERITY,
   MARKER_PREFIX,
+  metaMarker,
   type ReviewContext,
+  type ReviewState,
   type RuleLevel,
   SEVERITIES,
+  SHA_RE,
+  STATE_RE,
   shaMarker,
+  stateMarker,
   type ToolLocation,
 } from "../types.js";
-import type { Octokit } from "./context.js";
+import type { BotState, Octokit } from "./context.js";
+
+/** GitHub rejects bodies over 65,536 characters. */
+const MAX_BODY = 65_000;
+/** Room for the state marker inside that body. */
+const MAX_STATE = 20_000;
+const MAX_SKIPPED_LISTED = 50;
 
 /** Model-written text must not be able to forge our hidden markers. */
 function stripMarkers(text: string): string {
@@ -49,7 +62,7 @@ function shortLabel(f: Finding, lang: Language): string {
   return f.rule_id ? label(f, lang) : `[${messages[lang].severity[f.severity]}]`;
 }
 
-export function formatInlineComment(f: Finding, lang: Language): string {
+export function formatInlineComment(f: Finding, lang: Language, gated = false): string {
   const m = messages[lang];
   const likely = f.confidence === "likely" ? ` · ${m.likely}` : "";
   const parts = [
@@ -62,7 +75,9 @@ export function formatInlineComment(f: Finding, lang: Language): string {
     // Code inside a fence never pings anyone; only strip forged markers so decorators stay intact.
     parts.push(`${fence}suggestion\n${stripMarkers(f.suggestion)}\n${fence}`);
   }
-  parts.push(fingerprintMarker(fingerprint(f)));
+  parts.push(
+    `${metaMarker({ target: f.rule_id ?? f.category, severity: f.severity, gated })}\n${fingerprintMarker(fingerprint(f))}`,
+  );
   return parts.join("\n\n");
 }
 
@@ -126,6 +141,28 @@ function triageSection(triage: TriageReport, lang: Language): string | null {
   return out.join("\n\n");
 }
 
+/** The state marker, dropping pending files from the end (least risky) if it would not fit. */
+function fitState(state: ReviewState): string {
+  let pending = state.pending;
+  let marker = stateMarker(state);
+  while (marker.length > MAX_STATE && pending.length > 0) {
+    pending = pending.slice(0, Math.floor(pending.length * 0.8));
+    marker = stateMarker({ ...state, pending });
+  }
+  return marker;
+}
+
+/**
+ * Hidden markers that end the summary. Only a review that ran to completion records its SHA:
+ * otherwise the next run would skip code nobody looked at.
+ */
+function reviewMarkers(sha: string, state: ReviewState): string {
+  const hasState = state.pending.length + state.openGate.length > 0;
+  return [...(hasState ? [fitState(state)] : []), shaMarker(sha)].join("\n");
+}
+
+const EMPTY_STATE: ReviewState = { pending: [], openGate: [] };
+
 export function formatSummary(args: {
   result: AgentResult;
   ctx: ReviewContext;
@@ -135,8 +172,16 @@ export function formatSummary(args: {
   lang: Language;
   exceptions?: Pick<ExceptionResult, "suppressed" | "rejected">;
   triage?: TriageReport;
+  /** Gated findings of earlier reviews that are still open. */
+  openGate?: OpenFinding[];
+  /** Findings dropped because an earlier comment already reports them. */
+  repeated?: number;
+  /** Findings dropped by max_findings. */
+  overLimit?: number;
+  state?: ReviewState;
 }): string {
   const { result, ctx, inline, summaryOnly, reviewedFiles, lang, exceptions, triage } = args;
+  const { openGate = [], repeated = 0, overLimit = 0, state = EMPTY_STATE } = args;
   const m = messages[lang];
   const all = [...inline, ...summaryOnly];
   const out: string[] = [`## ${m.title}`];
@@ -145,12 +190,26 @@ export function formatSummary(args: {
   if (result.summary.trim()) out.push(sanitize(result.summary.trim()));
 
   if (all.length === 0) {
-    out.push(m.noIssues(reviewedFiles));
+    const known = openGate.length + repeated > 0;
+    out.push(known ? m.noNewIssues(reviewedFiles) : m.noIssues(reviewedFiles));
   } else {
     const counts = SEVERITIES.map((s) => [s, all.filter((f) => f.severity === s).length] as const)
       .filter(([, n]) => n > 0)
       .map(([s, n]) => `${n} ${m.severity[s]}`);
     out.push(`**${m.foundCount(all.length)}** (${counts.join(", ")})`);
+  }
+
+  if (repeated > 0) out.push(m.repeated(repeated));
+  if (overLimit > 0) out.push(m.overLimit(overLimit));
+  const tooLarge = ctx.skippedFiles.filter((s) => s.reason === TOO_LARGE).length;
+  if (tooLarge > 0) out.push(`> ⚠️ ${m.tooLarge(tooLarge)}`);
+
+  if (openGate.length > 0) {
+    const items = openGate.map(({ finding: f, url }) => {
+      const where = `\`${f.path}:${f.line}\``;
+      return `- ${url ? `[${where}](${url})` : where} — ${label(f, lang)} ${sanitize(f.title)}`;
+    });
+    out.push(`### ${m.openHeading(openGate.length)}\n\n${items.join("\n")}\n\n${m.openHint}`);
   }
 
   if (summaryOnly.length > 0) {
@@ -188,17 +247,40 @@ export function formatSummary(args: {
   }
 
   if (ctx.skippedFiles.length > 0) {
-    const items = ctx.skippedFiles.map((s) => `- \`${s.path}\` — ${s.reason}`);
+    const items = ctx.skippedFiles
+      .slice(0, MAX_SKIPPED_LISTED)
+      .map((s) => `- \`${s.path}\` — ${s.reason}`);
+    if (ctx.skippedFiles.length > items.length) items.push("- …");
     out.push(
       `<details>\n<summary>${m.skippedHeading(ctx.skippedFiles.length)}</summary>\n\n${items.join("\n")}\n\n</details>`,
     );
   }
 
   out.push(
-    `<sub>${m.footer(result.model, result.usage.requests, result.estimatedCostUsd, result.durationMs / 1000)}</sub>`,
+    `<sub>${m.footer(result.model, result.usage.requests, result.costKnown === false ? null : result.estimatedCostUsd, result.durationMs / 1000)}</sub>`,
   );
-  out.push(shaMarker(ctx.pr.headSha));
-  return out.join("\n\n");
+  const markers = result.status === "complete" ? reviewMarkers(ctx.pr.headSha, state) : "";
+  let text = out.join("\n\n");
+  const room = MAX_BODY - markers.length;
+  if (text.length > room) text = `${text.slice(0, room - 200)}…\n\n_${m.truncated}_`;
+  return markers ? `${text}\n\n${markers}` : text;
+}
+
+/** Moves the markers of the last review forward, for runs that must not post anything new. */
+async function advanceLastReview(
+  octokit: Octokit,
+  ctx: ReviewContext,
+  last: NonNullable<BotState["lastReview"]>,
+  state: ReviewState,
+): Promise<void> {
+  const text = last.body.replace(STATE_RE, "").replace(SHA_RE, "").trimEnd();
+  await octokit.rest.pulls.updateReview({
+    owner: ctx.pr.owner,
+    repo: ctx.pr.repo,
+    pull_number: ctx.pr.number,
+    review_id: last.id,
+    body: `${text}\n\n${reviewMarkers(ctx.pr.headSha, state)}`,
+  });
 }
 
 export async function publishReview(
@@ -212,17 +294,33 @@ export async function publishReview(
     reviewedFiles: number;
     exceptions?: Pick<ExceptionResult, "suppressed" | "rejected">;
     triage?: TriageReport;
+    openGate?: OpenFinding[];
+    repeated?: number;
+    overLimit?: number;
+    state?: ReviewState;
+    lastReview?: BotState["lastReview"];
+    log?: (msg: string) => void;
   },
 ): Promise<{ url: string | null; postedInline: number }> {
   const { ctx, inline, summaryOnly, result, cfg, reviewedFiles, exceptions, triage } = args;
+  const { openGate, repeated, overLimit, state = EMPTY_STATE, lastReview } = args;
   const lang = cfg.language;
   const triageWorthShowing = (triage?.rows ?? []).some((r) => r.verdict !== "false_positive");
   if (
     inline.length + summaryOnly.length === 0 &&
     !triageWorthShowing &&
     result.status === "complete" &&
+    state.pending.length === 0 &&
     cfg.quiet_when_clean
   ) {
+    if (lastReview) {
+      try {
+        await advanceLastReview(octokit, ctx, lastReview, state);
+      } catch (err) {
+        // Only costs a wider review next time.
+        args.log?.(`Could not update the last review: ${(err as Error).message}`);
+      }
+    }
     return { url: null, postedInline: 0 };
   }
 
@@ -242,13 +340,17 @@ export async function publishReview(
     lang,
     exceptions,
     triage,
+    openGate,
+    repeated,
+    overLimit,
+    state,
   });
   const comments = [
     ...inline.map((f) => ({
       path: f.path,
       line: f.line,
       side: "RIGHT" as const,
-      body: formatInlineComment(f, lang),
+      body: formatInlineComment(f, lang, isGated(f, cfg)),
     })),
     ...(triage?.inline ?? []).map(({ row, line }) => ({
       path: row.finding.location.path,
@@ -274,6 +376,14 @@ export async function publishReview(
       exceptions,
       // Confirmed tool findings are already listed in the triage section.
       triage: triage ? { ...triage, inline: [] } : undefined,
+      openGate,
+      repeated,
+      overLimit,
+      // Without inline comments, the gated ones must be tracked in the summary.
+      state: {
+        ...state,
+        openGate: [...state.openGate, ...inline.filter((f) => isGated(f, cfg)).map(toStored)],
+      },
     });
     const { data } = await octokit.rest.pulls.createReview({ ...base, body: fallbackBody });
     return { url: data.html_url, postedInline: 0 };

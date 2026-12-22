@@ -1,0 +1,20 @@
+{
+  "title": "Dedupe findings across reports",
+  "description": "Uses the analyzer's fingerprint as the id and drops findings that appear in more than one report.",
+  "language": "en",
+  "expected": [
+    {
+      "path": "src/sarif.ts",
+      "line": 6,
+      "tolerance": 14,
+      "note": "The fingerprint hashes only the line text, so two rules on one line (or equal lines in two files) share an id and one finding is dropped"
+    },
+    {
+      "path": "src/sarif.ts",
+      "line": 19,
+      "tolerance": 3,
+      "note": "The same collision, reported where the finding is dropped",
+      "optional": true
+    }
+  ]
+}

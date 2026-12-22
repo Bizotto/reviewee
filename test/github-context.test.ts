@@ -6,6 +6,8 @@ import {
   fetchRepoFileAtRef,
   type Octokit,
 } from "../src/github/context.js";
+import { parseUnifiedDiff } from "../src/github/diff.js";
+import { metaMarker, stateMarker } from "../src/types.js";
 import { pr } from "./helpers.js";
 
 const asOctokit = (o: unknown) => o as Octokit;
@@ -44,6 +46,55 @@ describe("fetchBotState", () => {
 
     const custom = await fetchBotState(asOctokit(octokit), pr, ["mallory"]);
     expect(custom.lastReviewedSha).toBe("9999999");
+  });
+
+  it("reads finding metadata, state and resolved threads", async () => {
+    const state = { pending: ["src/a--b é.ts"], openGate: [] };
+    const thread = (databaseId: number, isResolved: boolean) => ({
+      isResolved,
+      comments: { nodes: [{ databaseId }] },
+    });
+    const pages = [[thread(1, true)], [thread(2, false)]];
+    const octokit = {
+      paginate: async (fn: (p: unknown) => unknown, p: unknown) => fn(p),
+      graphql: async (_q: string, v: { after: string | null }) => {
+        const i = v.after ? 1 : 0;
+        const pageInfo = { hasNextPage: i === 0, endCursor: "next" };
+        const reviewThreads = { pageInfo, nodes: pages[i] };
+        return { repository: { pullRequest: { reviewThreads } } };
+      },
+      rest: {
+        pulls: {
+          listReviewComments: () =>
+            [1, 2].map((id) => ({
+              id,
+              path: "a.ts",
+              line: 3,
+              html_url: `u${id}`,
+              user: BOT,
+              body: `**[alto] bug · provável** Título aqui\n\n${metaMarker({ target: "ARCH-1", severity: "high", gated: true })}\n${fp("aaaa1111")}`,
+            })),
+          listReviews: () => [
+            {
+              id: 9,
+              body: `x\n${stateMarker(state)}\n${sha("1111111")}`,
+              submitted_at: "2024-01-01T00:00:00Z",
+              user: BOT,
+            },
+          ],
+        },
+      },
+    };
+    const s = await fetchBotState(asOctokit(octokit), pr);
+    expect(s.threadsError).toBeUndefined();
+    expect(s.state).toEqual(state);
+    expect(s.lastReview?.id).toBe(9);
+    expect(s.existingComments.map((c) => !!c.resolved)).toEqual([true, false]);
+    expect(s.existingComments[0]).toMatchObject({
+      meta: { target: "ARCH-1", severity: "high", gated: true },
+      title: "Título aqui",
+      url: "u1",
+    });
   });
 
   it("returns empty state", async () => {
@@ -111,6 +162,49 @@ describe("fetchDiff", () => {
         incremental: false,
       });
     }
+  });
+});
+
+describe("fetchDiff on a PR too large for the diff endpoint", () => {
+  const tooLarge = () => {
+    throw Object.assign(new Error("diff exceeded the maximum"), { status: 406 });
+  };
+  const files = [
+    { filename: "src/a.ts", status: "modified", changes: 2, patch: "@@ -1 +1 @@\n-old\n+new" },
+    { filename: "src/new.ts", status: "added", changes: 1, patch: "@@ -0,0 +1 @@\n+x" },
+    { filename: "src/gone.ts", status: "removed", changes: 9 },
+    {
+      filename: "src/to b/é.ts",
+      previous_filename: "src/from.ts",
+      status: "renamed",
+      changes: 1,
+      patch: "@@ -1 +1,2 @@\n keep\n+added",
+    },
+    { filename: "src/huge.ts", status: "modified", changes: 50_000 },
+  ];
+  const octokit = asOctokit({
+    paginate: async (fn: () => unknown) => fn(),
+    rest: {
+      pulls: { get: async () => tooLarge(), listFiles: () => files },
+      repos: {
+        compareCommitsWithBasehead: async (p: { mediaType?: unknown }) =>
+          p.mediaType ? tooLarge() : { data: { status: "ahead" } },
+      },
+    },
+  });
+
+  it.each([[null], ["1234567"]])("rebuilds it from the file list (last reviewed %s)", async (s) => {
+    const out = await fetchDiff(octokit, pr, s);
+    expect(out).toMatchObject({ incremental: false, unavailable: ["src/huge.ts"] });
+    const parsed = parseUnifiedDiff(out.text).files;
+    expect(parsed.map((f) => [f.path, f.status, f.additions, f.deletions])).toEqual([
+      ["src/a.ts", "modified", 1, 1],
+      ["src/new.ts", "added", 1, 0],
+      ["src/gone.ts", "removed", 0, 0],
+      ["src/to b/é.ts", "renamed", 1, 0],
+    ]);
+    expect(parsed[3]?.previousPath).toBe("src/from.ts");
+    expect([...(parsed[3]?.commentableLines ?? [])]).toEqual([1, 2]);
   });
 });
 

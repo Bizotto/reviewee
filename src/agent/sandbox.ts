@@ -9,19 +9,26 @@ export class SandboxError extends Error {
 }
 
 const SENSITIVE_BASENAME = [
-  /^\.env(\..*)?$/,
-  /\.pem$/,
-  /\.key$/,
-  /^id_rsa/,
-  /^\.npmrc$/,
-  /^\.netrc$/,
+  /^\.env(rc|\..*)?$/i,
+  /\.(pem|key|p12|pfx|jks|keystore|ppk)$/i,
+  /^id_(rsa|dsa|ecdsa|ed25519)/i,
+  /^\.(npmrc|netrc|pypirc|pgpass|htpasswd|git-credentials)$/i,
+  // Exact names: source files such as credentials.ts stay readable.
+  /^\.?credentials(\.json)?$/i,
 ];
+
+const SENSITIVE_DIRS = new Set([".git", ".ssh", ".gnupg"]);
+const SENSITIVE_PATH = /(^|\/)\.(kube\/config|docker\/config\.json)$/i;
 
 /** True for repo-relative paths the agent must never see (.git, secrets). */
 export function isBlockedPath(relPath: string): boolean {
   const segments = relPath.split(/[\\/]/).filter(Boolean);
   const base = segments[segments.length - 1] ?? "";
-  return segments.includes(".git") || SENSITIVE_BASENAME.some((re) => re.test(base));
+  return (
+    segments.some((s) => SENSITIVE_DIRS.has(s)) ||
+    SENSITIVE_BASENAME.some((re) => re.test(base)) ||
+    SENSITIVE_PATH.test(segments.join("/"))
+  );
 }
 
 function isInside(root: string, target: string): boolean {
@@ -58,10 +65,7 @@ export async function resolveInWorkspace(root: string, relPath: string): Promise
   const abs = path.resolve(rootAbs, relPath);
   if (!isInside(rootAbs, abs)) throw new SandboxError("Path escapes the repository");
 
-  const segments = path.relative(rootAbs, abs).split(path.sep).filter(Boolean);
-  if (segments.includes(".git")) throw new SandboxError("Access to .git is not allowed");
-  const base = segments[segments.length - 1] ?? "";
-  if (SENSITIVE_BASENAME.some((re) => re.test(base))) {
+  if (isBlockedPath(path.relative(rootAbs, abs))) {
     throw new SandboxError("Access to this file is not allowed (sensitive file)");
   }
 
@@ -74,10 +78,8 @@ export async function resolveInWorkspace(root: string, relPath: string): Promise
   const real = await realpathLenient(abs);
   if (!isInside(rootReal, real)) throw new SandboxError("Path escapes the repository");
   // Re-check on the resolved path: a symlink may point at .git or a secret inside the repo.
-  const realSegments = path.relative(rootReal, real).split(path.sep).filter(Boolean);
-  const realBase = realSegments[realSegments.length - 1] ?? "";
-  if (realSegments.includes(".git") || SENSITIVE_BASENAME.some((re) => re.test(realBase))) {
-    throw new SandboxError("Access to this file is not allowed");
+  if (isBlockedPath(path.relative(rootReal, real))) {
+    throw new SandboxError("Access to this file is not allowed (sensitive file)");
   }
   return real;
 }

@@ -61,6 +61,45 @@ describe("postProcess", () => {
     expect(r.dropped[0]?.reason).toBe("already reported");
   });
 
+  it("dedupes a reworded title on the same line, but not a more severe finding", () => {
+    const comment = {
+      id: 1,
+      path: "src/a.ts",
+      line: 5,
+      fingerprint: "0".repeat(16),
+      meta: { target: "bug", severity: "high" as const, gated: true },
+    };
+    const run = (f: object, c = comment) =>
+      postProcess([finding(f)], { ...ctx, existingComments: [c] }, cfg()).inline.length;
+    expect(run({ title: "Crashes when the list is empty" })).toBe(0);
+    expect(run({ title: "Drops every row", severity: "critical" })).toBe(1);
+    expect(run({ title: "Other problem", category: "security" })).toBe(1);
+    expect(run({ title: "Other problem", line: 4 })).toBe(1);
+  });
+
+  it("reports again when the commented code changed, unless the thread was resolved", () => {
+    const f = finding();
+    const outdated = { id: 1, path: f.path, line: null, fingerprint: fingerprint(f) };
+    const run = (c: object) =>
+      postProcess([f], { ...ctx, existingComments: [{ ...outdated, ...c }] }, cfg()).inline.length;
+    expect(run({})).toBe(1);
+    expect(run({ resolved: true })).toBe(0);
+  });
+
+  it("never drops a finding that fails the check for lack of room", () => {
+    const rules = [{ id: "R-1", level: "warning", blocking: true, description: "d" }];
+    const fs = [
+      finding({ title: "plain bug" }),
+      finding({ title: "violation one", rule_id: "R-1" }),
+      finding({ title: "violation two", rule_id: "R-1", line: 4 }),
+    ];
+    const gate = { mode: "fail", min_severity: "critical" };
+    const r = postProcess(fs, ctx, cfg({ max_findings: 1, rules, gate }));
+    expect(r.inline.map((f) => f.title)).toEqual(["violation two"]);
+    expect(r.summaryOnly.map((f) => f.title)).toEqual(["violation one"]);
+    expect(r.dropped.map((d) => d.finding.title)).toEqual(["plain bug"]);
+  });
+
   it("sorts by severity, confidence, path, line", () => {
     const mk = (title: string, o: object) => finding({ title, ...o });
     const r = postProcess(

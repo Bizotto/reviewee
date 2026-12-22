@@ -7,7 +7,7 @@ effort: high # low | medium | high | xhigh | max
 language: pt-BR # pt-BR | en
 max_findings: 10
 min_severity: medium # critical | high | medium | low
-max_diff_lines: 3000 # above this, only the riskiest files are reviewed
+max_diff_lines: 3000 # above this, the riskiest files go first and the next run continues
 max_turns: 40 # max API requests per review
 quiet_when_clean: false # true = post nothing when no issues are found
 
@@ -15,6 +15,8 @@ ignore: # on top of built-in ignores (lockfiles, dist, vendor, ...)
   - "**/*.generated.ts"
 
 gate:
+  # With fail, a finding stays open until its line changes, its conversation is resolved, or a
+  # justified reviewee-ignore covers it.
   mode: warn # off | warn (annotation, check stays green) | fail (check fails)
   min_severity: high
 

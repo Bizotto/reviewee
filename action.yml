@@ -17,7 +17,7 @@ inputs:
     description: "Claude model id. Overrides the config file."
     required: false
   effort:
-    description: "Effort level: low | medium | high | xhigh. Overrides the config file."
+    description: "Effort level: low | medium | high | xhigh | max. Overrides the config file."
     required: false
   max_findings:
     description: "Maximum number of findings to post. Overrides the config file."
