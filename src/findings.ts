@@ -2,12 +2,16 @@ import { createHash } from "node:crypto";
 import {
   atLeast,
   type Config,
+  type ExistingBotComment,
   type Finding,
   LEVEL_SEVERITY,
   type ReviewContext,
   type Rule,
   severityRank,
 } from "./types.js";
+
+export const ALREADY_REPORTED = "already reported";
+export const OVER_LIMIT = "over max_findings";
 
 /** Enabled repository rules by id. */
 export function enabledRules(cfg: Pick<Config, "rules">): Map<string, Rule> {
@@ -43,6 +47,36 @@ export function fingerprint(f: Pick<Finding, "path" | "category" | "title" | "ru
   );
 }
 
+export interface DroppedFinding {
+  finding: Finding;
+  reason: string;
+  /** The earlier comment that already reports it. */
+  existing?: ExistingBotComment;
+}
+
+/**
+ * The earlier comment that already reports `f`, if any. An outdated comment doesn't count unless
+ * its thread was resolved: the code changed and the problem is still there, so it is worth a new
+ * comment on the current line. Titles are written by the model and vary between runs, so the same
+ * target on the same line also matches, unless the new finding is more severe.
+ */
+function alreadyReported(
+  f: Finding,
+  comments: ExistingBotComment[],
+): ExistingBotComment | undefined {
+  const fp = fingerprint(f);
+  const target = f.rule_id ?? f.category;
+  return comments.find((c) => {
+    if (c.fingerprint === fp) return c.line !== null || !!c.resolved;
+    return (
+      c.path === f.path &&
+      c.line === f.line &&
+      c.meta?.target === target &&
+      severityRank(f.severity) >= severityRank(c.meta.severity)
+    );
+  });
+}
+
 export function postProcess(
   findings: Finding[],
   ctx: Pick<ReviewContext, "diff" | "existingComments">,
@@ -50,9 +84,9 @@ export function postProcess(
 ): {
   inline: Finding[];
   summaryOnly: Finding[];
-  dropped: { finding: Finding; reason: string }[];
+  dropped: DroppedFinding[];
 } {
-  const dropped: { finding: Finding; reason: string }[] = [];
+  const dropped: DroppedFinding[] = [];
   const files = new Map(ctx.diff.files.map((f) => [f.path, f]));
 
   const rules = enabledRules(cfg);
@@ -90,32 +124,37 @@ export function postProcess(
   }
   list = [...best.values()];
 
-  const existing = new Set(ctx.existingComments.map((c) => c.fingerprint));
   list = list.filter((f) => {
-    if (!existing.has(fingerprint(f))) return true;
-    dropped.push({ finding: f, reason: "already reported" });
+    const existing = alreadyReported(f, ctx.existingComments);
+    if (!existing) return true;
+    dropped.push({ finding: f, reason: ALREADY_REPORTED, existing });
     return false;
   });
 
+  // Findings that fail the check come first, and over the limit they still show in the summary:
+  // a check can't fail, or pass, because of a finding nobody sees.
+  const failsCheck = (f: Finding) => cfg.gate.mode === "fail" && isGated(f, cfg);
   const conf = (f: Finding) => (f.confidence === "confirmed" ? 0 : 1);
   list.sort(
     (a, b) =>
+      Number(failsCheck(b)) - Number(failsCheck(a)) ||
       severityRank(a.severity) - severityRank(b.severity) ||
       conf(a) - conf(b) ||
       (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) ||
       a.line - b.line,
   );
 
-  for (const f of list.slice(cfg.max_findings))
-    dropped.push({ finding: f, reason: "over max_findings" });
-  list = list.slice(0, cfg.max_findings);
-
   const inline: Finding[] = [];
   const summaryOnly: Finding[] = [];
+  const over = list.slice(cfg.max_findings);
+  for (const f of over.filter((f) => !failsCheck(f)))
+    dropped.push({ finding: f, reason: OVER_LIMIT });
+  list = list.slice(0, cfg.max_findings);
   for (const f of list) {
     const infoOnly = !!f.rule_id && rules.get(f.rule_id)?.level === "info";
     const commentable = files.get(f.path)?.commentableLines.has(f.line);
     (commentable && !infoOnly ? inline : summaryOnly).push(f);
   }
+  summaryOnly.push(...over.filter(failsCheck));
   return { inline, summaryOnly, dropped };
 }

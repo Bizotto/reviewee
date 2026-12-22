@@ -27,8 +27,8 @@ var __commonJS = (cb, mod) => function __require2() {
   }
 };
 var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+  for (var name2 in all)
+    __defProp(target, name2, { get: all[name2], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -1383,15 +1383,15 @@ var require_util = __commonJS({
         size: m[3] ? parseInt(m[3]) : null
       } : null;
     }
-    function addListener(obj, name, listener) {
+    function addListener(obj, name2, listener) {
       const listeners = obj[kListeners] ??= [];
-      listeners.push([name, listener]);
-      obj.on(name, listener);
+      listeners.push([name2, listener]);
+      obj.on(name2, listener);
       return obj;
     }
     function removeAllListeners(obj) {
-      for (const [name, listener] of obj[kListeners] ?? []) {
-        obj.removeListener(name, listener);
+      for (const [name2, listener] of obj[kListeners] ?? []) {
+        obj.removeListener(name2, listener);
       }
       obj[kListeners] = null;
     }
@@ -3559,9 +3559,9 @@ var require_data_url = __commonJS({
       assert2(mimeType !== "failure");
       const { parameters, essence } = mimeType;
       let serialization = essence;
-      for (let [name, value] of parameters.entries()) {
+      for (let [name2, value] of parameters.entries()) {
         serialization += ";";
-        serialization += name;
+        serialization += name2;
         serialization += "=";
         if (!HTTP_TOKEN_CODEPOINTS.test(value)) {
           value = value.replace(/(\\|")/g, "\\$1");
@@ -4009,11 +4009,11 @@ var require_webidl = __commonJS({
       }
       return V;
     };
-    webidl.converters.TypedArray = function(V, T, prefix2, name, opts) {
+    webidl.converters.TypedArray = function(V, T, prefix2, name2, opts) {
       if (webidl.util.Type(V) !== "Object" || !types.isTypedArray(V) || V.constructor.name !== T.name) {
         throw webidl.errors.conversionFailed({
           prefix: prefix2,
-          argument: `${name} ("${webidl.util.Stringify(V)}")`,
+          argument: `${name2} ("${webidl.util.Stringify(V)}")`,
           types: [T.name]
         });
       }
@@ -4031,11 +4031,11 @@ var require_webidl = __commonJS({
       }
       return V;
     };
-    webidl.converters.DataView = function(V, prefix2, name, opts) {
+    webidl.converters.DataView = function(V, prefix2, name2, opts) {
       if (webidl.util.Type(V) !== "Object" || !types.isDataView(V)) {
         throw webidl.errors.exception({
           header: prefix2,
-          message: `${name} is not a DataView.`
+          message: `${name2} is not a DataView.`
         });
       }
       if (opts?.allowShared === false && types.isSharedArrayBuffer(V.buffer)) {
@@ -4052,19 +4052,19 @@ var require_webidl = __commonJS({
       }
       return V;
     };
-    webidl.converters.BufferSource = function(V, prefix2, name, opts) {
+    webidl.converters.BufferSource = function(V, prefix2, name2, opts) {
       if (types.isAnyArrayBuffer(V)) {
-        return webidl.converters.ArrayBuffer(V, prefix2, name, { ...opts, allowShared: false });
+        return webidl.converters.ArrayBuffer(V, prefix2, name2, { ...opts, allowShared: false });
       }
       if (types.isTypedArray(V)) {
-        return webidl.converters.TypedArray(V, V.constructor, prefix2, name, { ...opts, allowShared: false });
+        return webidl.converters.TypedArray(V, V.constructor, prefix2, name2, { ...opts, allowShared: false });
       }
       if (types.isDataView(V)) {
-        return webidl.converters.DataView(V, prefix2, name, { ...opts, allowShared: false });
+        return webidl.converters.DataView(V, prefix2, name2, { ...opts, allowShared: false });
       }
       throw webidl.errors.conversionFailed({
         prefix: prefix2,
-        argument: `${name} ("${webidl.util.Stringify(V)}")`,
+        argument: `${name2} ("${webidl.util.Stringify(V)}")`,
         types: ["BufferSource"]
       });
     };
@@ -4508,7 +4508,7 @@ var require_util2 = __commonJS({
       return result;
     }
     var esIteratorPrototype = Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
-    function createIterator(name, kInternalIterator, keyIndex = 0, valueIndex = 1) {
+    function createIterator(name2, kInternalIterator, keyIndex = 0, valueIndex = 1) {
       class FastIterableIterator {
         /** @type {any} */
         #target;
@@ -4529,7 +4529,7 @@ var require_util2 = __commonJS({
         next() {
           if (typeof this !== "object" || this === null || !(#target in this)) {
             throw new TypeError(
-              `'next' called on an object that does not implement interface ${name} Iterator.`
+              `'next' called on an object that does not implement interface ${name2} Iterator.`
             );
           }
           const index = this.#index;
@@ -4568,7 +4568,7 @@ var require_util2 = __commonJS({
           writable: false,
           enumerable: false,
           configurable: true,
-          value: `${name} Iterator`
+          value: `${name2} Iterator`
         },
         next: { writable: true, enumerable: true, configurable: true }
       });
@@ -4576,8 +4576,8 @@ var require_util2 = __commonJS({
         return new FastIterableIterator(target, kind);
       };
     }
-    function iteratorMixin(name, object2, kInternalIterator, keyIndex = 0, valueIndex = 1) {
-      const makeIterator = createIterator(name, kInternalIterator, keyIndex, valueIndex);
+    function iteratorMixin(name2, object2, kInternalIterator, keyIndex = 0, valueIndex = 1) {
+      const makeIterator = createIterator(name2, kInternalIterator, keyIndex, valueIndex);
       const properties = {
         keys: {
           writable: true,
@@ -4612,10 +4612,10 @@ var require_util2 = __commonJS({
           configurable: true,
           value: function forEach(callbackfn, thisArg = globalThis) {
             webidl.brandCheck(this, object2);
-            webidl.argumentLengthCheck(arguments, 1, `${name}.forEach`);
+            webidl.argumentLengthCheck(arguments, 1, `${name2}.forEach`);
             if (typeof callbackfn !== "function") {
               throw new TypeError(
-                `Failed to execute 'forEach' on '${name}': parameter 1 is not of type 'Function'.`
+                `Failed to execute 'forEach' on '${name2}': parameter 1 is not of type 'Function'.`
               );
             }
             for (const { 0: key, 1: value } of makeIterator(this, "key+value")) {
@@ -4867,8 +4867,8 @@ var require_util2 = __commonJS({
       }
       return values;
     }
-    function getDecodeSplit(name, list) {
-      const value = list.get(name, true);
+    function getDecodeSplit(name2, list) {
+      const value = list.get(name2, true);
       if (value === null) {
         return null;
       }
@@ -5055,7 +5055,7 @@ var require_formdata = __commonJS({
         }
         this[kState] = [];
       }
-      append(name, value, filename = void 0) {
+      append(name2, value, filename = void 0) {
         webidl.brandCheck(this, _FormData);
         const prefix2 = "FormData.append";
         webidl.argumentLengthCheck(arguments, 2, prefix2);
@@ -5064,45 +5064,45 @@ var require_formdata = __commonJS({
             "Failed to execute 'append' on 'FormData': parameter 2 is not of type 'Blob'"
           );
         }
-        name = webidl.converters.USVString(name, prefix2, "name");
+        name2 = webidl.converters.USVString(name2, prefix2, "name");
         value = isBlobLike2(value) ? webidl.converters.Blob(value, prefix2, "value", { strict: false }) : webidl.converters.USVString(value, prefix2, "value");
         filename = arguments.length === 3 ? webidl.converters.USVString(filename, prefix2, "filename") : void 0;
-        const entry = makeEntry(name, value, filename);
+        const entry = makeEntry(name2, value, filename);
         this[kState].push(entry);
       }
-      delete(name) {
+      delete(name2) {
         webidl.brandCheck(this, _FormData);
         const prefix2 = "FormData.delete";
         webidl.argumentLengthCheck(arguments, 1, prefix2);
-        name = webidl.converters.USVString(name, prefix2, "name");
-        this[kState] = this[kState].filter((entry) => entry.name !== name);
+        name2 = webidl.converters.USVString(name2, prefix2, "name");
+        this[kState] = this[kState].filter((entry) => entry.name !== name2);
       }
-      get(name) {
+      get(name2) {
         webidl.brandCheck(this, _FormData);
         const prefix2 = "FormData.get";
         webidl.argumentLengthCheck(arguments, 1, prefix2);
-        name = webidl.converters.USVString(name, prefix2, "name");
-        const idx = this[kState].findIndex((entry) => entry.name === name);
+        name2 = webidl.converters.USVString(name2, prefix2, "name");
+        const idx = this[kState].findIndex((entry) => entry.name === name2);
         if (idx === -1) {
           return null;
         }
         return this[kState][idx].value;
       }
-      getAll(name) {
+      getAll(name2) {
         webidl.brandCheck(this, _FormData);
         const prefix2 = "FormData.getAll";
         webidl.argumentLengthCheck(arguments, 1, prefix2);
-        name = webidl.converters.USVString(name, prefix2, "name");
-        return this[kState].filter((entry) => entry.name === name).map((entry) => entry.value);
+        name2 = webidl.converters.USVString(name2, prefix2, "name");
+        return this[kState].filter((entry) => entry.name === name2).map((entry) => entry.value);
       }
-      has(name) {
+      has(name2) {
         webidl.brandCheck(this, _FormData);
         const prefix2 = "FormData.has";
         webidl.argumentLengthCheck(arguments, 1, prefix2);
-        name = webidl.converters.USVString(name, prefix2, "name");
-        return this[kState].findIndex((entry) => entry.name === name) !== -1;
+        name2 = webidl.converters.USVString(name2, prefix2, "name");
+        return this[kState].findIndex((entry) => entry.name === name2) !== -1;
       }
-      set(name, value, filename = void 0) {
+      set(name2, value, filename = void 0) {
         webidl.brandCheck(this, _FormData);
         const prefix2 = "FormData.set";
         webidl.argumentLengthCheck(arguments, 2, prefix2);
@@ -5111,16 +5111,16 @@ var require_formdata = __commonJS({
             "Failed to execute 'set' on 'FormData': parameter 2 is not of type 'Blob'"
           );
         }
-        name = webidl.converters.USVString(name, prefix2, "name");
+        name2 = webidl.converters.USVString(name2, prefix2, "name");
         value = isBlobLike2(value) ? webidl.converters.Blob(value, prefix2, "name", { strict: false }) : webidl.converters.USVString(value, prefix2, "name");
         filename = arguments.length === 3 ? webidl.converters.USVString(filename, prefix2, "name") : void 0;
-        const entry = makeEntry(name, value, filename);
-        const idx = this[kState].findIndex((entry2) => entry2.name === name);
+        const entry = makeEntry(name2, value, filename);
+        const idx = this[kState].findIndex((entry2) => entry2.name === name2);
         if (idx !== -1) {
           this[kState] = [
             ...this[kState].slice(0, idx),
             entry,
-            ...this[kState].slice(idx + 1).filter((entry2) => entry2.name !== name)
+            ...this[kState].slice(idx + 1).filter((entry2) => entry2.name !== name2)
           ];
         } else {
           this[kState].push(entry);
@@ -5158,7 +5158,7 @@ var require_formdata = __commonJS({
         configurable: true
       }
     });
-    function makeEntry(name, value, filename) {
+    function makeEntry(name2, value, filename) {
       if (typeof value === "string") {
       } else {
         if (!isFileLike2(value)) {
@@ -5172,7 +5172,7 @@ var require_formdata = __commonJS({
           value = value instanceof NativeFile ? new File2([value], filename, options) : new FileLike(value, filename, options);
         }
       }
-      return { name, value };
+      return { name: name2, value };
     }
     module.exports = { FormData: FormData2, makeEntry };
   }
@@ -5251,7 +5251,7 @@ var require_formdata_parser = __commonJS({
         if (result === "failure") {
           return "failure";
         }
-        let { name, filename, contentType, encoding } = result;
+        let { name: name2, filename, contentType, encoding } = result;
         position.position += 2;
         let body;
         {
@@ -5280,22 +5280,22 @@ var require_formdata_parser = __commonJS({
         } else {
           value = utf8DecodeBytes(Buffer.from(body));
         }
-        assert2(isUSVString(name));
+        assert2(isUSVString(name2));
         assert2(typeof value === "string" && isUSVString(value) || isFileLike2(value));
-        entryList.push(makeEntry(name, value, filename));
+        entryList.push(makeEntry(name2, value, filename));
       }
     }
     function parseMultipartFormDataHeaders(input2, position) {
-      let name = null;
+      let name2 = null;
       let filename = null;
       let contentType = null;
       let encoding = null;
       while (true) {
         if (input2[position.position] === 13 && input2[position.position + 1] === 10) {
-          if (name === null) {
+          if (name2 === null) {
             return "failure";
           }
-          return { name, filename, contentType, encoding };
+          return { name: name2, filename, contentType, encoding };
         }
         let headerName = collectASequenceOfBytes(
           (char) => char !== 10 && char !== 13 && char !== 58,
@@ -5317,13 +5317,13 @@ var require_formdata_parser = __commonJS({
         );
         switch (bufferToLowerCasedHeaderName(headerName)) {
           case "content-disposition": {
-            name = filename = null;
+            name2 = filename = null;
             if (!bufferStartsWith(input2, formDataNameBuffer, position)) {
               return "failure";
             }
             position.position += 17;
-            name = parseMultipartFormDataName(input2, position);
-            if (name === null) {
+            name2 = parseMultipartFormDataName(input2, position);
+            if (name2 === null) {
               return "failure";
             }
             if (bufferStartsWith(input2, filenameBuffer, position)) {
@@ -5380,7 +5380,7 @@ var require_formdata_parser = __commonJS({
     }
     function parseMultipartFormDataName(input2, position) {
       assert2(input2[position.position - 1] === 34);
-      let name = collectASequenceOfBytes(
+      let name2 = collectASequenceOfBytes(
         (char) => char !== 10 && char !== 13 && char !== 34,
         input2,
         position
@@ -5390,8 +5390,8 @@ var require_formdata_parser = __commonJS({
       } else {
         position.position++;
       }
-      name = new TextDecoder().decode(name).replace(/%0A/ig, "\n").replace(/%0D/ig, "\r").replace(/%22/g, '"');
-      return name;
+      name2 = new TextDecoder().decode(name2).replace(/%0A/ig, "\n").replace(/%0D/ig, "\r").replace(/%22/g, '"');
+      return name2;
     }
     function collectASequenceOfBytes(condition, input2, position) {
       let start = position.position;
@@ -5518,16 +5518,16 @@ Content-Disposition: form-data`;
         const rn = new Uint8Array([13, 10]);
         length = 0;
         let hasUnknownSizeValue = false;
-        for (const [name, value] of object2) {
+        for (const [name2, value] of object2) {
           if (typeof value === "string") {
-            const chunk2 = textEncoder.encode(prefix2 + `; name="${escape3(normalizeLinefeeds(name))}"\r
+            const chunk2 = textEncoder.encode(prefix2 + `; name="${escape3(normalizeLinefeeds(name2))}"\r
 \r
 ${normalizeLinefeeds(value)}\r
 `);
             blobParts.push(chunk2);
             length += chunk2.byteLength;
           } else {
-            const chunk2 = textEncoder.encode(`${prefix2}; name="${escape3(normalizeLinefeeds(name))}"` + (value.name ? `; filename="${escape3(value.name)}"` : "") + `\r
+            const chunk2 = textEncoder.encode(`${prefix2}; name="${escape3(normalizeLinefeeds(name2))}"` + (value.name ? `; filename="${escape3(value.name)}"` : "") + `\r
 Content-Type: ${value.type || "application/octet-stream"}\r
 \r
 `);
@@ -5671,8 +5671,8 @@ Content-Type: ${value.type || "application/octet-stream"}\r
                 case "application/x-www-form-urlencoded": {
                   const entries = new URLSearchParams(value.toString());
                   const fd = new FormData2();
-                  for (const [name, value2] of entries) {
-                    fd.append(name, value2);
+                  for (const [name2, value2] of entries) {
+                    fd.append(name2, value2);
                   }
                   return fd;
                 }
@@ -6928,13 +6928,13 @@ var require_client_h2 = __commonJS({
     } = http2;
     function parseH2Headers(headers) {
       const result = [];
-      for (const [name, value] of Object.entries(headers)) {
+      for (const [name2, value] of Object.entries(headers)) {
         if (Array.isArray(value)) {
           for (const subvalue of value) {
-            result.push(Buffer.from(name), Buffer.from(subvalue));
+            result.push(Buffer.from(name2), Buffer.from(subvalue));
           }
         } else {
-          result.push(Buffer.from(name), Buffer.from(value));
+          result.push(Buffer.from(name2), Buffer.from(value));
         }
       }
       return result;
@@ -7578,8 +7578,8 @@ var require_redirect_handler = __commonJS({
         return true;
       }
       if (unknownOrigin && (header.length === 13 || header.length === 6 || header.length === 19)) {
-        const name = util2.headerNameToString(header);
-        return name === "authorization" || name === "cookie" || name === "proxy-authorization";
+        const name2 = util2.headerNameToString(header);
+        return name2 === "authorization" || name2 === "cookie" || name2 === "proxy-authorization";
       }
       return false;
     }
@@ -10832,13 +10832,13 @@ var require_mock_utils = __commonJS({
       for (let i = 0; i < keys.length; ++i) {
         const key = keys[i];
         const value = data[key];
-        const name = Buffer.from(`${key}`);
+        const name2 = Buffer.from(`${key}`);
         if (Array.isArray(value)) {
           for (let j = 0; j < value.length; ++j) {
-            result.push(name, Buffer.from(`${value[j]}`));
+            result.push(name2, Buffer.from(`${value[j]}`));
           }
         } else {
-          result.push(name, Buffer.from(`${value}`));
+          result.push(name2, Buffer.from(`${value}`));
         }
       }
       return result;
@@ -11988,12 +11988,12 @@ var require_headers = __commonJS({
         });
       }
     }
-    function appendHeader(headers, name, value) {
+    function appendHeader(headers, name2, value) {
       value = headerValueNormalize(value);
-      if (!isValidHeaderName(name)) {
+      if (!isValidHeaderName(name2)) {
         throw webidl.errors.invalidArgument({
           prefix: "Headers.append",
-          value: name,
+          value: name2,
           type: "header name"
         });
       } else if (!isValidHeaderValue(value)) {
@@ -12006,7 +12006,7 @@ var require_headers = __commonJS({
       if (getHeadersGuard(headers) === "immutable") {
         throw new TypeError("immutable");
       }
-      return getHeadersList(headers).append(name, value, false);
+      return getHeadersList(headers).append(name2, value, false);
     }
     function compareHeaderName(a, b) {
       return a[0] < b[0] ? -1 : 1;
@@ -12029,8 +12029,8 @@ var require_headers = __commonJS({
        * @param {string} name
        * @param {boolean} isLowerCase
        */
-      contains(name, isLowerCase) {
-        return this[kHeadersMap].has(isLowerCase ? name : name.toLowerCase());
+      contains(name2, isLowerCase) {
+        return this[kHeadersMap].has(isLowerCase ? name2 : name2.toLowerCase());
       }
       clear() {
         this[kHeadersMap].clear();
@@ -12043,9 +12043,9 @@ var require_headers = __commonJS({
        * @param {string} value
        * @param {boolean} isLowerCase
        */
-      append(name, value, isLowerCase) {
+      append(name2, value, isLowerCase) {
         this[kHeadersSortedMap] = null;
-        const lowercaseName = isLowerCase ? name : name.toLowerCase();
+        const lowercaseName = isLowerCase ? name2 : name2.toLowerCase();
         const exists2 = this[kHeadersMap].get(lowercaseName);
         if (exists2) {
           const delimiter = lowercaseName === "cookie" ? "; " : ", ";
@@ -12054,7 +12054,7 @@ var require_headers = __commonJS({
             value: `${exists2.value}${delimiter}${value}`
           });
         } else {
-          this[kHeadersMap].set(lowercaseName, { name, value });
+          this[kHeadersMap].set(lowercaseName, { name: name2, value });
         }
         if (lowercaseName === "set-cookie") {
           (this.cookies ??= []).push(value);
@@ -12066,26 +12066,26 @@ var require_headers = __commonJS({
        * @param {string} value
        * @param {boolean} isLowerCase
        */
-      set(name, value, isLowerCase) {
+      set(name2, value, isLowerCase) {
         this[kHeadersSortedMap] = null;
-        const lowercaseName = isLowerCase ? name : name.toLowerCase();
+        const lowercaseName = isLowerCase ? name2 : name2.toLowerCase();
         if (lowercaseName === "set-cookie") {
           this.cookies = [value];
         }
-        this[kHeadersMap].set(lowercaseName, { name, value });
+        this[kHeadersMap].set(lowercaseName, { name: name2, value });
       }
       /**
        * @see https://fetch.spec.whatwg.org/#concept-header-list-delete
        * @param {string} name
        * @param {boolean} isLowerCase
        */
-      delete(name, isLowerCase) {
+      delete(name2, isLowerCase) {
         this[kHeadersSortedMap] = null;
-        if (!isLowerCase) name = name.toLowerCase();
-        if (name === "set-cookie") {
+        if (!isLowerCase) name2 = name2.toLowerCase();
+        if (name2 === "set-cookie") {
           this.cookies = null;
         }
-        this[kHeadersMap].delete(name);
+        this[kHeadersMap].delete(name2);
       }
       /**
        * @see https://fetch.spec.whatwg.org/#concept-header-list-get
@@ -12093,19 +12093,19 @@ var require_headers = __commonJS({
        * @param {boolean} isLowerCase
        * @returns {string | null}
        */
-      get(name, isLowerCase) {
-        return this[kHeadersMap].get(isLowerCase ? name : name.toLowerCase())?.value ?? null;
+      get(name2, isLowerCase) {
+        return this[kHeadersMap].get(isLowerCase ? name2 : name2.toLowerCase())?.value ?? null;
       }
       *[Symbol.iterator]() {
-        for (const { 0: name, 1: { value } } of this[kHeadersMap]) {
-          yield [name, value];
+        for (const { 0: name2, 1: { value } } of this[kHeadersMap]) {
+          yield [name2, value];
         }
       }
       get entries() {
         const headers = {};
         if (this[kHeadersMap].size !== 0) {
-          for (const { name, value } of this[kHeadersMap].values()) {
-            headers[name] = value;
+          for (const { name: name2, value } of this[kHeadersMap].values()) {
+            headers[name2] = value;
           }
         }
         return headers;
@@ -12116,13 +12116,13 @@ var require_headers = __commonJS({
       get entriesList() {
         const headers = [];
         if (this[kHeadersMap].size !== 0) {
-          for (const { 0: lowerName, 1: { name, value } } of this[kHeadersMap]) {
+          for (const { 0: lowerName, 1: { name: name2, value } } of this[kHeadersMap]) {
             if (lowerName === "set-cookie") {
               for (const cookie of this.cookies) {
-                headers.push([name, cookie]);
+                headers.push([name2, cookie]);
               }
             } else {
-              headers.push([name, value]);
+              headers.push([name2, value]);
             }
           }
         }
@@ -12168,8 +12168,8 @@ var require_headers = __commonJS({
           return array2;
         } else {
           let i = 0;
-          for (const { 0: name, 1: { value } } of this[kHeadersMap]) {
-            array2[i++] = [name, value];
+          for (const { 0: name2, 1: { value } } of this[kHeadersMap]) {
+            array2[i++] = [name2, value];
             assert2(value !== null);
           }
           return array2.sort(compareHeaderName);
@@ -12192,77 +12192,77 @@ var require_headers = __commonJS({
         }
       }
       // https://fetch.spec.whatwg.org/#dom-headers-append
-      append(name, value) {
+      append(name2, value) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 2, "Headers.append");
         const prefix2 = "Headers.append";
-        name = webidl.converters.ByteString(name, prefix2, "name");
+        name2 = webidl.converters.ByteString(name2, prefix2, "name");
         value = webidl.converters.ByteString(value, prefix2, "value");
-        return appendHeader(this, name, value);
+        return appendHeader(this, name2, value);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-delete
-      delete(name) {
+      delete(name2) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 1, "Headers.delete");
         const prefix2 = "Headers.delete";
-        name = webidl.converters.ByteString(name, prefix2, "name");
-        if (!isValidHeaderName(name)) {
+        name2 = webidl.converters.ByteString(name2, prefix2, "name");
+        if (!isValidHeaderName(name2)) {
           throw webidl.errors.invalidArgument({
             prefix: "Headers.delete",
-            value: name,
+            value: name2,
             type: "header name"
           });
         }
         if (this.#guard === "immutable") {
           throw new TypeError("immutable");
         }
-        if (!this.#headersList.contains(name, false)) {
+        if (!this.#headersList.contains(name2, false)) {
           return;
         }
-        this.#headersList.delete(name, false);
+        this.#headersList.delete(name2, false);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-get
-      get(name) {
+      get(name2) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 1, "Headers.get");
         const prefix2 = "Headers.get";
-        name = webidl.converters.ByteString(name, prefix2, "name");
-        if (!isValidHeaderName(name)) {
+        name2 = webidl.converters.ByteString(name2, prefix2, "name");
+        if (!isValidHeaderName(name2)) {
           throw webidl.errors.invalidArgument({
             prefix: prefix2,
-            value: name,
+            value: name2,
             type: "header name"
           });
         }
-        return this.#headersList.get(name, false);
+        return this.#headersList.get(name2, false);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-has
-      has(name) {
+      has(name2) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 1, "Headers.has");
         const prefix2 = "Headers.has";
-        name = webidl.converters.ByteString(name, prefix2, "name");
-        if (!isValidHeaderName(name)) {
+        name2 = webidl.converters.ByteString(name2, prefix2, "name");
+        if (!isValidHeaderName(name2)) {
           throw webidl.errors.invalidArgument({
             prefix: prefix2,
-            value: name,
+            value: name2,
             type: "header name"
           });
         }
-        return this.#headersList.contains(name, false);
+        return this.#headersList.contains(name2, false);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-set
-      set(name, value) {
+      set(name2, value) {
         webidl.brandCheck(this, _Headers);
         webidl.argumentLengthCheck(arguments, 2, "Headers.set");
         const prefix2 = "Headers.set";
-        name = webidl.converters.ByteString(name, prefix2, "name");
+        name2 = webidl.converters.ByteString(name2, prefix2, "name");
         value = webidl.converters.ByteString(value, prefix2, "value");
         value = headerValueNormalize(value);
-        if (!isValidHeaderName(name)) {
+        if (!isValidHeaderName(name2)) {
           throw webidl.errors.invalidArgument({
             prefix: prefix2,
-            value: name,
+            value: name2,
             type: "header name"
           });
         } else if (!isValidHeaderValue(value)) {
@@ -12275,7 +12275,7 @@ var require_headers = __commonJS({
         if (this.#guard === "immutable") {
           throw new TypeError("immutable");
         }
-        this.#headersList.set(name, value, false);
+        this.#headersList.set(name2, value, false);
       }
       // https://fetch.spec.whatwg.org/#dom-headers-getsetcookie
       getSetCookie() {
@@ -12298,13 +12298,13 @@ var require_headers = __commonJS({
           return this.#headersList[kHeadersSortedMap] = names;
         }
         for (let i = 0; i < names.length; ++i) {
-          const { 0: name, 1: value } = names[i];
-          if (name === "set-cookie") {
+          const { 0: name2, 1: value } = names[i];
+          if (name2 === "set-cookie") {
             for (let j = 0; j < cookies.length; ++j) {
-              headers.push([name, cookies[j]]);
+              headers.push([name2, cookies[j]]);
             }
           } else {
-            headers.push([name, value]);
+            headers.push([name2, value]);
           }
         }
         return this.#headersList[kHeadersSortedMap] = headers;
@@ -12724,23 +12724,23 @@ var require_response = __commonJS({
     webidl.converters.URLSearchParams = webidl.interfaceConverter(
       URLSearchParams
     );
-    webidl.converters.XMLHttpRequestBodyInit = function(V, prefix2, name) {
+    webidl.converters.XMLHttpRequestBodyInit = function(V, prefix2, name2) {
       if (typeof V === "string") {
-        return webidl.converters.USVString(V, prefix2, name);
+        return webidl.converters.USVString(V, prefix2, name2);
       }
       if (isBlobLike2(V)) {
-        return webidl.converters.Blob(V, prefix2, name, { strict: false });
+        return webidl.converters.Blob(V, prefix2, name2, { strict: false });
       }
       if (ArrayBuffer.isView(V) || types.isArrayBuffer(V)) {
-        return webidl.converters.BufferSource(V, prefix2, name);
+        return webidl.converters.BufferSource(V, prefix2, name2);
       }
       if (util2.isFormDataLike(V)) {
-        return webidl.converters.FormData(V, prefix2, name, { strict: false });
+        return webidl.converters.FormData(V, prefix2, name2, { strict: false });
       }
       if (V instanceof URLSearchParams) {
-        return webidl.converters.URLSearchParams(V, prefix2, name);
+        return webidl.converters.URLSearchParams(V, prefix2, name2);
       }
-      return webidl.converters.DOMString(V, prefix2, name);
+      return webidl.converters.DOMString(V, prefix2, name2);
     };
     webidl.converters.BodyInit = function(V, prefix2, argument) {
       if (V instanceof ReadableStream) {
@@ -13111,8 +13111,8 @@ var require_request2 = __commonJS({
           const headers = init.headers !== void 0 ? init.headers : new HeadersList(headersList);
           headersList.clear();
           if (headers instanceof HeadersList) {
-            for (const { name, value } of headers.rawValues()) {
-              headersList.append(name, value, false);
+            for (const { name: name2, value } of headers.rawValues()) {
+              headersList.append(name2, value, false);
             }
             headersList.cookies = headers.cookies;
           } else {
@@ -16116,9 +16116,9 @@ var require_util6 = __commonJS({
       }
       return false;
     }
-    function validateCookieName(name) {
-      for (let i = 0; i < name.length; ++i) {
-        const code = name.charCodeAt(i);
+    function validateCookieName(name2) {
+      for (let i = 0; i < name2.length; ++i) {
+        const code = name2.charCodeAt(i);
         if (code < 33 || // exclude CTLs (0-31), SP and HT
         code > 126 || // exclude non-ascii and DEL
         code === 34 || // "
@@ -16325,7 +16325,7 @@ var require_parse = __commonJS({
       }
       let nameValuePair = "";
       let unparsedAttributes = "";
-      let name = "";
+      let name2 = "";
       let value = "";
       if (header.includes(";")) {
         const position = { position: 0 };
@@ -16338,20 +16338,20 @@ var require_parse = __commonJS({
         value = nameValuePair;
       } else {
         const position = { position: 0 };
-        name = collectASequenceOfCodePointsFast(
+        name2 = collectASequenceOfCodePointsFast(
           "=",
           nameValuePair,
           position
         );
         value = nameValuePair.slice(position.position + 1);
       }
-      name = name.trim();
+      name2 = name2.trim();
       value = value.trim();
-      if (name.length + value.length > maxNameValuePairSize) {
+      if (name2.length + value.length > maxNameValuePairSize) {
         return null;
       }
       return {
-        name,
+        name: name2,
         value,
         ...parseUnparsedAttributes(unparsedAttributes)
       };
@@ -16464,19 +16464,19 @@ var require_cookies = __commonJS({
         return out;
       }
       for (const piece of cookie.split(";")) {
-        const [name, ...value] = piece.split("=");
-        out[name.trim()] = value.join("=");
+        const [name2, ...value] = piece.split("=");
+        out[name2.trim()] = value.join("=");
       }
       return out;
     }
-    function deleteCookie(headers, name, attributes) {
+    function deleteCookie(headers, name2, attributes) {
       webidl.brandCheck(headers, Headers3, { strict: false });
       const prefix2 = "deleteCookie";
       webidl.argumentLengthCheck(arguments, 2, prefix2);
-      name = webidl.converters.DOMString(name, prefix2, "name");
+      name2 = webidl.converters.DOMString(name2, prefix2, "name");
       attributes = webidl.converters.DeleteCookieAttributes(attributes);
       setCookie(headers, {
-        name,
+        name: name2,
         value: "",
         expires: /* @__PURE__ */ new Date(0),
         ...attributes
@@ -17038,9 +17038,9 @@ var require_util7 = __commonJS({
       const extensionList = /* @__PURE__ */ new Map();
       while (position.position < extensions.length) {
         const pair2 = collectASequenceOfCodePointsFast(";", extensions, position);
-        const [name, value = ""] = pair2.split("=");
+        const [name2, value = ""] = pair2.split("=");
         extensionList.set(
-          removeHTTPWhitespace(name, true, false),
+          removeHTTPWhitespace(name2, true, false),
           removeHTTPWhitespace(value, false, true)
         );
         position.position++;
@@ -20257,12 +20257,12 @@ var init_values = __esm({
     };
     isArray = (val) => (isArray = Array.isArray, isArray(val));
     isReadonlyArray = isArray;
-    validatePositiveInteger = (name, n) => {
+    validatePositiveInteger = (name2, n) => {
       if (typeof n !== "number" || !Number.isInteger(n)) {
-        throw new AnthropicError(`${name} must be an integer`);
+        throw new AnthropicError(`${name2} must be an integer`);
       }
       if (n < 0) {
-        throw new AnthropicError(`${name} must be a positive integer`);
+        throw new AnthropicError(`${name2} must be a positive integer`);
       }
       return n;
     };
@@ -21278,13 +21278,13 @@ var init_NoopTracer = __esm({
     init_spancontext_utils();
     contextApi = ContextAPI.getInstance();
     NoopTracer = class {
-      startSpan(name, options, context4 = contextApi.active()) {
+      startSpan(name2, options, context4 = contextApi.active()) {
         if (Boolean(options === null || options === void 0 ? void 0 : options.root)) return new NonRecordingSpan();
         const parentFromContext = context4 && getSpanContext(context4);
         if (isSpanContext(parentFromContext) && isSpanContextValid(parentFromContext)) return new NonRecordingSpan(parentFromContext);
         else return new NonRecordingSpan();
       }
-      startActiveSpan(name, arg2, arg3, arg4) {
+      startActiveSpan(name2, arg2, arg3, arg4) {
         var _ctx;
         let opts;
         let ctx;
@@ -21300,7 +21300,7 @@ var init_NoopTracer = __esm({
           fn = arg4;
         }
         const parentContext = (_ctx = ctx) !== null && _ctx !== void 0 ? _ctx : contextApi.active();
-        const span = this.startSpan(name, opts, parentContext);
+        const span = this.startSpan(name2, opts, parentContext);
         const contextWithSpanSet = setSpan(parentContext, span);
         return contextApi.with(contextWithSpanSet, fn, void 0, span);
       }
@@ -21315,14 +21315,14 @@ var init_ProxyTracer = __esm({
     init_NoopTracer();
     NOOP_TRACER = new NoopTracer();
     ProxyTracer = class {
-      constructor(provider, name, version2, options) {
+      constructor(provider, name2, version2, options) {
         this._provider = provider;
-        this.name = name;
+        this.name = name2;
         this.version = version2;
         this.options = options;
       }
-      startSpan(name, options, context4) {
-        return this._getTracer().startSpan(name, options, context4);
+      startSpan(name2, options, context4) {
+        return this._getTracer().startSpan(name2, options, context4);
       }
       startActiveSpan(_name, _options, _context, _fn) {
         const tracer = this._getTracer();
@@ -21395,9 +21395,9 @@ var init_ProxyTracerProvider = __esm({
       /**
       * Get a {@link ProxyTracer}
       */
-      getTracer(name, version2, options) {
+      getTracer(name2, version2, options) {
         var _this$getDelegateTrac;
-        return (_this$getDelegateTrac = this.getDelegateTracer(name, version2, options)) !== null && _this$getDelegateTrac !== void 0 ? _this$getDelegateTrac : new ProxyTracer(this, name, version2, options);
+        return (_this$getDelegateTrac = this.getDelegateTracer(name2, version2, options)) !== null && _this$getDelegateTrac !== void 0 ? _this$getDelegateTrac : new ProxyTracer(this, name2, version2, options);
       }
       getDelegate() {
         var _this$_delegate;
@@ -21409,9 +21409,9 @@ var init_ProxyTracerProvider = __esm({
       setDelegate(delegate) {
         this._delegate = delegate;
       }
-      getDelegateTracer(name, version2, options) {
+      getDelegateTracer(name2, version2, options) {
         var _this$_delegate2;
-        return (_this$_delegate2 = this._delegate) === null || _this$_delegate2 === void 0 ? void 0 : _this$_delegate2.getTracer(name, version2, options);
+        return (_this$_delegate2 = this._delegate) === null || _this$_delegate2 === void 0 ? void 0 : _this$_delegate2.getTracer(name2, version2, options);
       }
     };
   }
@@ -21594,8 +21594,8 @@ var init_trace = __esm({
       /**
       * Returns a tracer from the global tracer provider.
       */
-      getTracer(name, version2) {
-        return this.getTracerProvider().getTracer(name, version2);
+      getTracer(name2, version2) {
+        return this.getTracerProvider().getTracer(name2, version2);
       }
       /** Remove the global tracer provider */
       disable() {
@@ -21822,9 +21822,9 @@ var init_log = __esm({
         delete details.options["__span"];
       }
       if (details.headers) {
-        details.headers = Object.fromEntries((details.headers instanceof Headers ? [...details.headers] : Object.entries(details.headers)).map(([name, value]) => [
-          name,
-          name.toLowerCase() === "authorization" || name.toLowerCase() === "proxy-authorization" || name.toLowerCase() === "api-key" || name.toLowerCase() === "x-api-key" || name.toLowerCase() === "x-amz-security-token" || name.toLowerCase() === "cookie" || name.toLowerCase() === "set-cookie" ? "***" : value
+        details.headers = Object.fromEntries((details.headers instanceof Headers ? [...details.headers] : Object.entries(details.headers)).map(([name2, value]) => [
+          name2,
+          name2.toLowerCase() === "authorization" || name2.toLowerCase() === "proxy-authorization" || name2.toLowerCase() === "api-key" || name2.toLowerCase() === "x-api-key" || name2.toLowerCase() === "x-amz-security-token" || name2.toLowerCase() === "cookie" || name2.toLowerCase() === "set-cookie" ? "***" : value
         ]));
       }
       if ("retryOfRequestLogID" in details) {
@@ -22114,8 +22114,8 @@ function* iterateHeaders(headers) {
   if (brand_privateNullableHeaders in headers) {
     const { values, nulls } = headers;
     yield* values.entries();
-    for (const name of nulls) {
-      yield [name, null];
+    for (const name2 of nulls) {
+      yield [name2, null];
     }
     return;
   }
@@ -22130,8 +22130,8 @@ function* iterateHeaders(headers) {
     iter = Object.entries(headers ?? {});
   }
   for (let row of iter) {
-    const name = row[0];
-    if (typeof name !== "string")
+    const name2 = row[0];
+    if (typeof name2 !== "string")
       throw new TypeError("expected header name to be a string");
     const values = isReadonlyArray(row[1]) ? row[1] : [row[1]];
     let didClear = false;
@@ -22140,9 +22140,9 @@ function* iterateHeaders(headers) {
         continue;
       if (shouldClear && !didClear) {
         didClear = true;
-        yield [name, clearSentinel];
+        yield [name2, clearSentinel];
       }
-      yield [name, value];
+      yield [name2, value];
     }
   }
 }
@@ -22166,31 +22166,31 @@ var init_headers = __esm({
       const nullHeaders = /* @__PURE__ */ new Set();
       for (const headers of newHeaders) {
         const seenHeaders = /* @__PURE__ */ new Set();
-        for (const [name, value] of iterateHeaders(headers)) {
-          const lowerName = name.toLowerCase();
+        for (const [name2, value] of iterateHeaders(headers)) {
+          const lowerName = name2.toLowerCase();
           if (APPEND_HEADERS.has(lowerName)) {
             if (value === clearSentinel)
               continue;
             if (value === null) {
-              targetHeaders.delete(name);
+              targetHeaders.delete(name2);
               nullHeaders.add(lowerName);
             } else {
-              targetHeaders.set(name, appendHeaderValue(targetHeaders.get(name), value));
+              targetHeaders.set(name2, appendHeaderValue(targetHeaders.get(name2), value));
               nullHeaders.delete(lowerName);
             }
             continue;
           }
           if (value === clearSentinel || !seenHeaders.has(lowerName)) {
-            targetHeaders.delete(name);
+            targetHeaders.delete(name2);
             seenHeaders.add(lowerName);
             if (value === clearSentinel)
               continue;
           }
           if (value === null) {
-            targetHeaders.delete(name);
+            targetHeaders.delete(name2);
             nullHeaders.add(lowerName);
           } else {
-            targetHeaders.append(name, value);
+            targetHeaders.append(name2, value);
             nullHeaders.delete(lowerName);
           }
         }
@@ -22242,7 +22242,7 @@ function guardTracing(client, step) {
     return void 0;
   }
 }
-function startApiCallSpan(client, name, options, settings) {
+function startApiCallSpan(client, name2, options, settings) {
   if (options?.__span) {
     return options.__span;
   }
@@ -22254,7 +22254,7 @@ function startApiCallSpan(client, name, options, settings) {
     const startTime = Date.now();
     const threadID = settings?.attributes?.[ATTR_ANTHROPIC_SESSION_THREAD_ID];
     const conversationId = options?.openTelemetry?.conversationId ?? (typeof threadID === "string" ? threadID : void 0);
-    const span = tracer.startSpan(name, {
+    const span = tracer.startSpan(name2, {
       kind: SpanKind.CLIENT,
       // On the span from its start, with what the method gives, for a sampler to decide on.
       attributes: {
@@ -22262,7 +22262,7 @@ function startApiCallSpan(client, name, options, settings) {
         ...serverAttributes(client.baseURL),
         ...conversationId != null ? { [ATTR_GEN_AI_CONVERSATION_ID]: conversationId } : void 0,
         ...settings?.route != null ? { [ATTR_HTTP_ROUTE]: settings.route } : void 0,
-        ...requestAttributes(client, name, settings?.request),
+        ...requestAttributes(client, name2, settings?.request),
         ...settings?.attributes
       }
     });
@@ -22270,7 +22270,7 @@ function startApiCallSpan(client, name, options, settings) {
       return void 0;
     }
     const { request: _, ...kept } = settings ?? {};
-    return { ...kept, span, name, startTime };
+    return { ...kept, span, name: name2, startTime };
   });
 }
 function setCreatedIDAttribute(call, data) {
@@ -22282,8 +22282,8 @@ function setCreatedIDAttribute(call, data) {
     call.span.setAttribute(call.createdIDAttribute, id);
   }
 }
-function requestAttributes(client, name, request2) {
-  const table = SPAN_ATTRIBUTES[name];
+function requestAttributes(client, name2, request2) {
+  const table = SPAN_ATTRIBUTES[name2];
   if (!table) {
     return {};
   }
@@ -22311,8 +22311,8 @@ function requestAttributes(client, name, request2) {
   }
   return attributes;
 }
-function setResponseAttributes(span, name, data) {
-  for (const [attribute, path8, type] of SPAN_ATTRIBUTES[name]?.response ?? []) {
+function setResponseAttributes(span, name2, data) {
+  for (const [attribute, path8, type] of SPAN_ATTRIBUTES[name2]?.response ?? []) {
     try {
       const value = attributeValue(dig(data, path8), type);
       if (value !== void 0) {
@@ -22324,11 +22324,11 @@ function setResponseAttributes(span, name, data) {
 }
 function dig(data, path8) {
   let value = data;
-  for (const name of path8) {
+  for (const name2 of path8) {
     if (typeof value !== "object" || value === null) {
       return void 0;
     }
-    value = value[name];
+    value = value[name2];
   }
   return value;
 }
@@ -22399,8 +22399,8 @@ function definedQuery(query, defined, contentParams) {
   let content = false;
   const parts = query.split("&").filter((part) => {
     try {
-      const name = decodeURIComponent(part.split("=", 1)[0]);
-      const param = defined.includes(name) || !name.endsWith("[]") ? name : name.slice(0, -2);
+      const name2 = decodeURIComponent(part.split("=", 1)[0]);
+      const param = defined.includes(name2) || !name2.endsWith("[]") ? name2 : name2.slice(0, -2);
       if (!defined.includes(param)) {
         return false;
       }
@@ -23199,8 +23199,8 @@ var init_uploads = __esm({
         form.append(key, makeFile([await new Response(ReadableStreamFrom(value)).blob()], getName(value, stripFilenames)));
       } else if (value instanceof Blob) {
         const isFile = typeof File !== "undefined" && value instanceof File;
-        const name = isFile ? value.name : getName(value, stripFilenames);
-        form.append(key, makeFile([value], name, { type: value.type }));
+        const name2 = isFile ? value.name : getName(value, stripFilenames);
+        form.append(key, makeFile([value], name2, { type: value.type }));
       } else if (Array.isArray(value)) {
         await Promise.all(value.map((entry) => addFormValue(form, key + "[]", entry, stripFilenames)));
       } else if (typeof value.then === "function") {
@@ -23208,7 +23208,7 @@ var init_uploads = __esm({
       } else if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
         throw new TypeError(`Received ${value.constructor.name} for "${key}"; to upload raw bytes, wrap them with \`await toFile(bytes, 'filename')\``);
       } else if (typeof value === "object") {
-        await Promise.all(Object.entries(value).map(([name, prop]) => addFormValue(form, `${key}[${name}]`, prop, stripFilenames)));
+        await Promise.all(Object.entries(value).map(([name2, prop]) => addFormValue(form, `${key}[${name2}]`, prop, stripFilenames)));
       } else {
         throw new TypeError(`Invalid value given to form, expected a string, number, boolean, object, Array, File or Blob but got ${value} instead`);
       }
@@ -23371,7 +23371,7 @@ function withoutLeftOutFields(value) {
     return { type };
   }
   const isImageOrDocumentView = type === "text_editor_code_execution_view_result" && (file_type === "image" || file_type === "pdf");
-  return Object.fromEntries(Object.entries(value).filter(([name]) => !name.startsWith("encrypted_") && !(name === "content" && isImageOrDocumentView)).map(([name, field]) => [name, withoutLeftOutFields(field)]));
+  return Object.fromEntries(Object.entries(value).filter(([name2]) => !name2.startsWith("encrypted_") && !(name2 === "content" && isImageOrDocumentView)).map(([name2, field]) => [name2, withoutLeftOutFields(field)]));
 }
 function setContentAttributes(span, attributes, limit2) {
   const { [ATTR_GEN_AI_REQUEST_STOP_SEQUENCES]: stopSequences, [ATTR_GEN_AI_SYSTEM_INSTRUCTIONS]: instructions, [ATTR_GEN_AI_INPUT_MESSAGES]: input2, [ATTR_GEN_AI_OUTPUT_MESSAGES]: output2, [ATTR_ANTHROPIC_TOOL_RESULT_CONTENT]: toolResult, ...others } = attributes;
@@ -23544,10 +23544,10 @@ function setUsageSumAttributes(span, usage, complete) {
   }
 }
 function inputTokens(usage) {
-  return INPUT_TOKEN_COUNTS.reduce((sum, name) => sum + count(usage, name), 0);
+  return INPUT_TOKEN_COUNTS.reduce((sum, name2) => sum + count(usage, name2), 0);
 }
-function count(usage, name) {
-  const value = usage[name];
+function count(usage, name2) {
+  const value = usage[name2];
   return typeof value === "number" ? value : 0;
 }
 var INPUT_TOKEN_COUNTS;
@@ -23623,8 +23623,8 @@ var init_api_call = __esm({
 function traceHeaderNames() {
   const names = /* @__PURE__ */ new Set(["traceparent", "tracestate", "baggage"]);
   try {
-    for (const name of propagation.fields()) {
-      names.add(name.toLowerCase());
+    for (const name2 of propagation.fields()) {
+      names.add(name2.toLowerCase());
     }
   } catch (problem) {
     defaultLogger().debug("could not record telemetry", problem);
@@ -23641,9 +23641,9 @@ var init_trace_headers = __esm({
 // node_modules/@anthropic-ai/sdk/lib/internal/tracing/headers.mjs
 function takeTraceHeaders(headers) {
   const names = traceHeaderNames();
-  const taken = Array.from(headers.entries()).filter(([name]) => names.has(name));
-  for (const [name] of taken) {
-    headers.delete(name);
+  const taken = Array.from(headers.entries()).filter(([name2]) => names.has(name2));
+  for (const [name2] of taken) {
+    headers.delete(name2);
   }
   return taken;
 }
@@ -23653,8 +23653,8 @@ function withoutTraceHeaders(middleware) {
     const traceHeaders = takeTraceHeaders(headers);
     return middleware({ ...request2, headers }, (inner) => {
       const restored = new Headers(inner.headers);
-      for (const [name, value] of traceHeaders)
-        restored.set(name, value);
+      for (const [name2, value] of traceHeaders)
+        restored.set(name2, value);
       return next({ ...inner, headers: restored });
     }, ctx);
   };
@@ -23704,9 +23704,9 @@ function endMessagesCreateSpanWhenStreamEnds(client, span, stream2, props) {
             const atStart = { ...event.message };
             usage = { ...event.message.usage };
             message = {};
-            for (const [, [name]] of SPAN_ATTRIBUTES[call?.name ?? ""]?.response ?? []) {
-              if (name !== void 0 && name !== "usage") {
-                message[name] = atStart[name];
+            for (const [, [name2]] of SPAN_ATTRIBUTES[call?.name ?? ""]?.response ?? []) {
+              if (name2 !== void 0 && name2 !== "usage") {
+                message[name2] = atStart[name2];
               }
             }
             break;
@@ -23722,9 +23722,9 @@ function endMessagesCreateSpanWhenStreamEnds(client, span, stream2, props) {
             if (message && usage) {
               const totals = isObj(event.usage) ? event.usage : {};
               usage["output_tokens"] = totals["output_tokens"];
-              for (const name of TOTALS_IN_MESSAGE_DELTA) {
-                if (totals[name] != null) {
-                  usage[name] = totals[name];
+              for (const name2 of TOTALS_IN_MESSAGE_DELTA) {
+                if (totals[name2] != null) {
+                  usage[name2] = totals[name2];
                 }
               }
               if (event.delta.stop_reason != null) {
@@ -23787,16 +23787,16 @@ function endMessagesCreateSpanWhenStreamEnds(client, span, stream2, props) {
   });
 }
 function without(data, path8) {
-  const [name, ...rest] = path8;
-  if (name === void 0 || !(name in data)) {
+  const [name2, ...rest] = path8;
+  if (name2 === void 0 || !(name2 in data)) {
     return data;
   }
   if (rest.length === 0) {
-    const { [name]: _, ...others } = data;
+    const { [name2]: _, ...others } = data;
     return others;
   }
-  const value = data[name];
-  return isObj(value) ? { ...data, [name]: without(value, rest) } : data;
+  const value = data[name2];
+  return isObj(value) ? { ...data, [name2]: without(value, rest) } : data;
 }
 var FINAL_FROM_MESSAGE_DELTA, TOTALS_IN_MESSAGE_DELTA;
 var init_streaming2 = __esm({
@@ -29318,8 +29318,8 @@ function copyClientForHelper(client, { authToken, helper }) {
   }
   const parentDefaults = client._options.defaultHeaders;
   const parentAuthExtraHeaders = client._authState?.extraHeaders;
-  const inheritedAuthExtraHeaders = parentAuthExtraHeaders ? Object.fromEntries(Object.entries(parentAuthExtraHeaders).filter(([name]) => {
-    const lower = name.toLowerCase();
+  const inheritedAuthExtraHeaders = parentAuthExtraHeaders ? Object.fromEntries(Object.entries(parentAuthExtraHeaders).filter(([name2]) => {
+    const lower = name2.toLowerCase();
     return lower !== "authorization" && lower !== "x-api-key";
   })) : void 0;
   const defaultHeaders = buildHeaders([
@@ -29729,11 +29729,11 @@ function wellFormed(text) {
 function oneLine(text, limit2 = FIELD_MAX) {
   return cutPoints(wellFormed(text).replace(CONTROL_RE, " ").trim(), limit2);
 }
-function logSafe(name) {
-  return oneLine(name, LOG_MAX);
+function logSafe(name2) {
+  return oneLine(name2, LOG_MAX);
 }
-function quotedName(name) {
-  return logSafe(name).replace(/[' ]+/g, " ").trim();
+function quotedName(name2) {
+  return logSafe(name2).replace(/[' ]+/g, " ").trim();
 }
 function thrownErrorText(e) {
   return `Error: ${e instanceof Error ? e.message : String(e)}`;
@@ -30071,11 +30071,11 @@ var init_SessionToolRunner = __esm({
       }, _SessionRun_actOnView = function _SessionRun_actOnView2() {
         if (__classPrivateFieldGet(this, _SessionRun_stopping, "f").signal.aborted)
           return;
-        for (const { id, name } of __classPrivateFieldGet(this, _SessionRun_view, "f").unconfirmedCalls()) {
+        for (const { id, name: name2 } of __classPrivateFieldGet(this, _SessionRun_view, "f").unconfirmedCalls()) {
           if (__classPrivateFieldGet(this, _SessionRun_held, "f").has(id))
             continue;
           __classPrivateFieldGet(this, _SessionRun_held, "f").add(id);
-          __classPrivateFieldGet(this, _SessionRun_log, "f").call(this, "info", "tool call awaiting confirmation; holding", { tool: name, tool_use_id: id });
+          __classPrivateFieldGet(this, _SessionRun_log, "f").call(this, "info", "tool call awaiting confirmation; holding", { tool: name2, tool_use_id: id });
         }
         for (const { event, confirmation } of __classPrivateFieldGet(this, _SessionRun_view, "f").allowedOrDeniedCalls()) {
           if (__classPrivateFieldGet(this, _SessionRun_handled, "f").has(event.id))
@@ -30715,8 +30715,8 @@ function _transformJSONSchema(jsonSchema) {
   if (defs !== void 0) {
     const strictDefs = {};
     strictSchema["$defs"] = strictDefs;
-    for (const [name, defSchema] of Object.entries(defs)) {
-      strictDefs[name] = _transformJSONSchema(defSchema);
+    for (const [name2, defSchema] of Object.entries(defs)) {
+      strictDefs[name2] = _transformJSONSchema(defSchema);
     }
   }
   const ref = pop(jsonSchema, "$ref");
@@ -30816,14 +30816,14 @@ var init_transform_json_schema = __esm({
 
 // node_modules/@anthropic-ai/sdk/helpers/beta/json-schema.mjs
 function betaTool(options) {
-  const { name, inputSchema, description, run: run2, ...extraProps } = options;
+  const { name: name2, inputSchema, description, run: run2, ...extraProps } = options;
   if (inputSchema.type !== "object") {
-    throw new Error(`JSON schema for tool "${name}" must be an object, but got ${inputSchema.type}`);
+    throw new Error(`JSON schema for tool "${name2}" must be an object, but got ${inputSchema.type}`);
   }
   return {
     ...extraProps,
     type: "custom",
-    name,
+    name: name2,
     input_schema: inputSchema,
     description,
     run: run2,
@@ -30995,9 +30995,9 @@ function fsErrorMessage(err, file2) {
       return `${file2}: ${code !== void 0 ? `i/o error (${code})` : "i/o error"}`;
   }
 }
-async function findExecutable(name, notInside = [], searchPath = readEnv("PATH") ?? "") {
+async function findExecutable(name2, notInside = [], searchPath = readEnv("PATH") ?? "") {
   for (const dir of absolutePathEntries(searchPath)) {
-    const candidate = path2.join(dir, name);
+    const candidate = path2.join(dir, name2);
     try {
       await fs4.access(candidate, fs3.constants.X_OK);
       if (!(await fs4.stat(candidate)).isFile())
@@ -31023,8 +31023,8 @@ async function searchPathOutside(notInside, helpers) {
     outside ?? (outside = []);
     if (real === void 0 || real.includes(path2.delimiter))
       continue;
-    for (const name of helpers) {
-      const helper = await resolve2(path2.join(real, name));
+    for (const name2 of helpers) {
+      const helper = await resolve2(path2.join(real, name2));
       if (helper !== void 0 && await isInside2(helper))
         continue nextEntry;
     }
@@ -31175,8 +31175,8 @@ function listingLines(listing) {
     lines.pop();
   return lines;
 }
-function canExcludeVerbatim(cmd, name) {
-  return /^[\x20-\x7E]+$/.test(name) && !/[\\^#]/.test(name) && !(cmd === "unzip" && name.startsWith("-"));
+function canExcludeVerbatim(cmd, name2) {
+  return /^[\x20-\x7E]+$/.test(name2) && !/[\\^#]/.test(name2) && !(cmd === "unzip" && name2.startsWith("-"));
 }
 function classifyArchiveListing(cmd, names, typed) {
   const nameLines = listingLines(names);
@@ -31185,15 +31185,15 @@ function classifyArchiveListing(cmd, names, typed) {
     throw new AnthropicError(INCONSISTENT_LISTING);
   const plain = [];
   const special = [];
-  nameLines.forEach((name, i) => {
+  nameLines.forEach((name2, i) => {
     if (PLAIN_TYPE_CHARS[cmd].has(typedLines[i].charAt(0))) {
-      plain.push(name);
+      plain.push(name2);
       return;
     }
-    if (!canExcludeVerbatim(cmd, name)) {
-      throw new AnthropicError(`refusing to extract archive: cannot safely exclude member ${JSON.stringify(name)}`);
+    if (!canExcludeVerbatim(cmd, name2)) {
+      throw new AnthropicError(`refusing to extract archive: cannot safely exclude member ${JSON.stringify(name2)}`);
     }
-    special.push(name);
+    special.push(name2);
   });
   return { plain, special };
 }
@@ -31221,10 +31221,10 @@ async function normalizeEntryModes(dir) {
 }
 async function runArchiveTool(cmd, args, notInside) {
   const onWindows = process.platform === "win32";
-  const name = onWindows ? `${cmd}.exe` : cmd;
+  const name2 = onWindows ? `${cmd}.exe` : cmd;
   const helpers = ARCHIVE_TOOL_HELPERS.flatMap((helper) => onWindows ? [helper, `${helper}.exe`] : [helper]);
   const searchPath = notInside.length > 0 ? await searchPathOutside(notInside, helpers) : null;
-  const file2 = searchPath === null ? await findExecutable(name) : await findExecutable(name, notInside, searchPath);
+  const file2 = searchPath === null ? await findExecutable(name2) : await findExecutable(name2, notInside, searchPath);
   if (!file2) {
     throw new AnthropicError(`skill extraction requires the \`${cmd}\` command, but it was not found on PATH` + (searchPath === null ? "" : " outside `workdir` and `allowedRoots`"));
   }
@@ -31320,7 +31320,7 @@ async function extractArchive(resp, dest, toolsNotInside) {
   }
 }
 async function extractArgs(cmd, archive, stage, special, excludeFile) {
-  const patterns = special.map((name) => name.replace(/[*?[\\]/g, "\\$&"));
+  const patterns = special.map((name2) => name2.replace(/[*?[\\]/g, "\\$&"));
   if (cmd === "unzip") {
     return ["-oq", archive, "-d", stage, ...patterns.length > 0 ? ["-x", ...patterns] : []];
   }
@@ -32621,9 +32621,9 @@ function savedOutputDirs(ctx) {
   return dirs;
 }
 async function openNamelessFile() {
-  const name = path3.join(os6.tmpdir(), `bash-output-${crypto3.randomUUID()}`);
-  const file2 = await fs6.open(name, "wx+", FILE_CREATE_MODE);
-  await fs6.rm(name, { force: true }).catch(() => {
+  const name2 = path3.join(os6.tmpdir(), `bash-output-${crypto3.randomUUID()}`);
+  const file2 = await fs6.open(name2, "wx+", FILE_CREATE_MODE);
+  await fs6.rm(name2, { force: true }).catch(() => {
   });
   return file2;
 }
@@ -33965,11 +33965,11 @@ var init_worker = __esm({
           ifCutOff: "changed files it had not uploaded yet are not saved"
         });
         await memory.dispose();
-      }, _WorkItemRun_saveWithinTimeout = async function _WorkItemRun_saveWithinTimeout2(save, timeoutMs, { name, ifCutOff }) {
+      }, _WorkItemRun_saveWithinTimeout = async function _WorkItemRun_saveWithinTimeout2(save, timeoutMs, { name: name2, ifCutOff }) {
         await withDeadline(timeoutMs, async (signal) => {
           await save(signal);
           if (signal.aborted) {
-            __classPrivateFieldGet(this, _WorkItemRun_logger, "f").warn(`${name} cut off after ${timeoutMs}ms; ${ifCutOff}`, __classPrivateFieldGet(this, _WorkItemRun_logFields, "f"));
+            __classPrivateFieldGet(this, _WorkItemRun_logger, "f").warn(`${name2} cut off after ${timeoutMs}ms; ${ifCutOff}`, __classPrivateFieldGet(this, _WorkItemRun_logFields, "f"));
           }
         });
       };
@@ -47431,13 +47431,13 @@ function applyToolChange(block, available) {
   }
 }
 function applyToolReference(block, available) {
-  const name = changedToolName(block.tool);
-  if (name === void 0)
+  const name2 = changedToolName(block.tool);
+  if (name2 === void 0)
     return;
   if (block.type === "tool_removal") {
-    available.delete(name);
+    available.delete(name2);
   } else {
-    available.add(name);
+    available.add(name2);
   }
 }
 function changedToolName(tool) {
@@ -47894,15 +47894,15 @@ var init_BetaToolRunner = __esm({
         removeTools(...tools) {
           const families = __classPrivateFieldGet(this, _BetaToolRunner_instances, "m", _BetaToolRunner_toolsetFamilies).call(this);
           for (const tool of tools) {
-            const name = typeof tool === "string" ? tool : tool.name;
-            if (families.has(name)) {
-              throw new ToolsetContractError(`removeTools() can't remove the '${quotedName(name)}' toolset: ${REMOVE_WITH_A_NEW_RUNNER}`);
+            const name2 = typeof tool === "string" ? tool : tool.name;
+            if (families.has(name2)) {
+              throw new ToolsetContractError(`removeTools() can't remove the '${quotedName(name2)}' toolset: ${REMOVE_WITH_A_NEW_RUNNER}`);
             }
           }
           for (const tool of tools) {
-            const name = typeof tool === "string" ? tool : tool.name;
-            __classPrivateFieldGet(this, _BetaToolRunner_toolOverrides, "f").set(name, null);
-            __classPrivateFieldGet(this, _BetaToolRunner_pendingToolChanges, "f").push({ type: "removal", name });
+            const name2 = typeof tool === "string" ? tool : tool.name;
+            __classPrivateFieldGet(this, _BetaToolRunner_toolOverrides, "f").set(name2, null);
+            __classPrivateFieldGet(this, _BetaToolRunner_pendingToolChanges, "f").push({ type: "removal", name: name2 });
           }
         }
         /**
@@ -48022,11 +48022,11 @@ var init_BetaToolRunner = __esm({
             runnable.set(tool.name, tool);
           }
         }
-        for (const [name, tool] of __classPrivateFieldGet(this, _BetaToolRunner_toolOverrides, "f")) {
+        for (const [name2, tool] of __classPrivateFieldGet(this, _BetaToolRunner_toolOverrides, "f")) {
           if (tool) {
-            runnable.set(name, tool);
+            runnable.set(name2, tool);
           } else {
-            runnable.delete(name);
+            runnable.delete(name2);
           }
         }
         return runnable;
@@ -48049,9 +48049,9 @@ var init_BetaToolRunner = __esm({
         return available;
       }, _BetaToolRunner_recordRemovalsFromHistory = function _BetaToolRunner_recordRemovalsFromHistory2() {
         const available = __classPrivateFieldGet(this, _BetaToolRunner_instances, "m", _BetaToolRunner_availableToolNames).call(this);
-        for (const name of __classPrivateFieldGet(this, _BetaToolRunner_instances, "m", _BetaToolRunner_runnableTools).call(this).keys()) {
-          if (!available.has(name)) {
-            __classPrivateFieldGet(this, _BetaToolRunner_toolOverrides, "f").set(name, null);
+        for (const name2 of __classPrivateFieldGet(this, _BetaToolRunner_instances, "m", _BetaToolRunner_runnableTools).call(this).keys()) {
+          if (!available.has(name2)) {
+            __classPrivateFieldGet(this, _BetaToolRunner_toolOverrides, "f").set(name2, null);
           }
         }
       }, _BetaToolRunner_compactAfterFinalTurn = async function* _BetaToolRunner_compactAfterFinalTurn2() {
@@ -54170,18 +54170,18 @@ var init_token_cache = __esm({
 });
 
 // node_modules/@anthropic-ai/sdk/core/credentials.mjs
-function validateProfileName(name) {
-  if (!name) {
+function validateProfileName(name2) {
+  if (!name2) {
     throw new Error("profile name is empty");
   }
-  if (name === "." || name === "..") {
-    throw new Error(`profile name "${name}" is not allowed`);
+  if (name2 === "." || name2 === "..") {
+    throw new Error(`profile name "${name2}" is not allowed`);
   }
-  if (name.includes("/") || name.includes("\\")) {
-    throw new Error(`profile name "${name}" must not contain path separators`);
+  if (name2.includes("/") || name2.includes("\\")) {
+    throw new Error(`profile name "${name2}" must not contain path separators`);
   }
-  if (!PROFILE_NAME_PATTERN.test(name)) {
-    throw new Error(`profile name "${name}" contains disallowed characters (allowed: letters, digits, '_', '.', '-')`);
+  if (!PROFILE_NAME_PATTERN.test(name2)) {
+    throw new Error(`profile name "${name2}" contains disallowed characters (allowed: letters, digits, '_', '.', '-')`);
   }
 }
 var CREDENTIALS_FILE_VERSION, PROFILE_NAME_PATTERN, loadConfigWithSource, getCredentialsPath, getRootConfigPath, supportsLocalConfigFiles, getActiveProfileName;
@@ -54787,15 +54787,15 @@ var init_middleware = __esm({
 });
 
 // node_modules/@anthropic-ai/sdk/internal/to-file.mjs
-async function toFile(value, name, options) {
+async function toFile(value, name2, options) {
   checkFileSupport();
   value = await value;
-  name || (name = value instanceof File ? value.name : getName(value, true));
+  name2 || (name2 = value instanceof File ? value.name : getName(value, true));
   if (isFileLike(value)) {
-    if (value instanceof File && name == null && options == null) {
+    if (value instanceof File && name2 == null && options == null) {
       return value;
     }
-    return makeFile([await value.arrayBuffer()], name ?? value.name, {
+    return makeFile([await value.arrayBuffer()], name2 ?? value.name, {
       type: value.type,
       lastModified: value.lastModified,
       ...options
@@ -54803,8 +54803,8 @@ async function toFile(value, name, options) {
   }
   if (isResponseLike(value)) {
     const blob = await value.blob();
-    name || (name = new URL(value.url).pathname.split(/[\\/]/).pop());
-    return makeFile(await getBytes(blob), name, options);
+    name2 || (name2 = new URL(value.url).pathname.split(/[\\/]/).pop());
+    return makeFile(await getBytes(blob), name2, options);
   }
   const parts = await getBytes(value);
   if (!options?.type) {
@@ -54813,7 +54813,7 @@ async function toFile(value, name, options) {
       options = { ...options, type };
     }
   }
-  return makeFile(parts, name, options);
+  return makeFile(parts, name2, options);
 }
 async function getBytes(value) {
   let parts = [];
@@ -55053,9 +55053,9 @@ var init_client = __esm({
           this._genAIProviderName = "anthropic";
           this._supportsMessageThreads = false;
           const given = { apiKey, authToken, ...opts };
-          const passed = CREDENTIAL_OPTIONS.filter((name) => given[name] != null);
+          const passed = CREDENTIAL_OPTIONS.filter((name2) => given[name2] != null);
           if (passed.length > 1) {
-            const list = (names) => names.map((name) => `\`${name}\``).join(", ");
+            const list = (names) => names.map((name2) => `\`${name2}\``).join(", ");
             throw new TypeError(`Pass at most one of ${list(CREDENTIAL_OPTIONS)}. Received ${list(passed)}.`);
           }
           const [passedName] = passed;
@@ -55222,12 +55222,12 @@ var init_client = __esm({
          */
         withOptions(options) {
           options = { ...options };
-          for (const name of CREDENTIAL_OPTIONS) {
-            if (options[name] === void 0)
-              delete options[name];
+          for (const name2 of CREDENTIAL_OPTIONS) {
+            if (options[name2] === void 0)
+              delete options[name2];
           }
-          const overridesAuth = CREDENTIAL_OPTIONS.some((name) => name in options);
-          const replacesCredential = CREDENTIAL_OPTIONS.some((name) => options[name] != null);
+          const overridesAuth = CREDENTIAL_OPTIONS.some((name2) => name2 in options);
+          const replacesCredential = CREDENTIAL_OPTIONS.some((name2) => options[name2] != null);
           const internal = {
             ...this._options,
             // Only forward baseURL when the caller (or env) explicitly chose it.
@@ -55250,7 +55250,7 @@ var init_client = __esm({
             authToken: this.authToken,
             webhookKey: this.webhookKey,
             // Left in, the inherited credential would trip the mutual-exclusion check.
-            ...replacesCredential ? Object.fromEntries(CREDENTIAL_OPTIONS.map((name) => [name, null])) : {},
+            ...replacesCredential ? Object.fromEntries(CREDENTIAL_OPTIONS.map((name2) => [name2, null])) : {},
             ...options,
             openTelemetry: options.openTelemetry ?? __classPrivateFieldGet(this, _BaseAnthropic_openTelemetry, "f"),
             // Always set __auth so any stale value from ...this._options is
@@ -55569,7 +55569,7 @@ var init_client = __esm({
             }
             throw new APIConnectionError({ cause: response });
           }
-          const specialHeaders = [...response.headers.entries()].filter(([name]) => name === "request-id" || name === "anthropic-workspace-id").map(([name, value]) => ", " + name + ": " + JSON.stringify(value)).join("");
+          const specialHeaders = [...response.headers.entries()].filter(([name2]) => name2 === "request-id" || name2 === "anthropic-workspace-id").map(([name2, value]) => ", " + name2 + ": " + JSON.stringify(value)).join("");
           const responseInfo = `[${requestLogID}${retryLogStr}${specialHeaders}] ${req.method} ${url2} ${response.ok ? "succeeded" : "failed"} with status ${response.status} in ${headersTime - startTime}ms`;
           if (!response.ok) {
             const shouldRetry = await this.shouldRetry(response, options);
@@ -56239,8 +56239,8 @@ var require_directives = __commonJS({
           this.atNextDocument = false;
         }
         const parts = line.trim().split(/[ \t]+/);
-        const name = parts.shift();
-        switch (name) {
+        const name2 = parts.shift();
+        switch (name2) {
           case "%TAG": {
             if (parts.length !== 2) {
               onError(0, "%TAG directive should contain exactly two parts");
@@ -56268,7 +56268,7 @@ var require_directives = __commonJS({
             }
           }
           default:
-            onError(0, `Unknown directive ${name}`, true);
+            onError(0, `Unknown directive ${name2}`, true);
             return false;
         }
       }
@@ -56377,9 +56377,9 @@ var require_anchors = __commonJS({
     }
     function findNewAnchor(prefix2, exclude) {
       for (let i = 1; true; ++i) {
-        const name = `${prefix2}${i}`;
-        if (!exclude.has(name))
-          return name;
+        const name2 = `${prefix2}${i}`;
+        if (!exclude.has(name2))
+          return name2;
       }
     }
     function createNodeAnchors(doc, prefix2) {
@@ -57416,8 +57416,8 @@ var require_stringify = __commonJS({
         tagObj = tags.find((t) => t.nodeClass && obj instanceof t.nodeClass);
       }
       if (!tagObj) {
-        const name = obj?.constructor?.name ?? (obj === null ? "null" : typeof obj);
-        throw new Error(`Tag not resolved for ${name} value`);
+        const name2 = obj?.constructor?.name ?? (obj === null ? "null" : typeof obj);
+        throw new Error(`Tag not resolved for ${name2} value`);
       }
       return tagObj;
     }
@@ -59416,11 +59416,11 @@ var require_Document = __commonJS({
        * `name` will be used as a prefix for a new unique anchor.
        * If `name` is undefined, the generated anchor will use 'a' as a prefix.
        */
-      createAlias(node2, name) {
+      createAlias(node2, name2) {
         if (!node2.anchor) {
           const prev = anchors.anchorNames(this);
           node2.anchor = // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-          !name || prev.has(name) ? anchors.findNewAnchor(name || "a", prev) : name;
+          !name2 || prev.has(name2) ? anchors.findNewAnchor(name2 || "a", prev) : name2;
         }
         return new Alias.Alias(node2.anchor);
       }
@@ -59639,9 +59639,9 @@ var require_errors2 = __commonJS({
   "node_modules/yaml/dist/errors.js"(exports) {
     "use strict";
     var YAMLError = class extends Error {
-      constructor(name, pos, code, message) {
+      constructor(name2, pos, code, message) {
         super();
-        this.name = name;
+        this.name = name2;
         this.code = code;
         this.message = message;
         this.pos = pos;
@@ -60281,8 +60281,8 @@ var require_resolve_flow_collection = __commonJS({
       if (ce?.source === expectedEnd)
         cePos = ce.offset + ce.source.length;
       else {
-        const name = fcName[0].toUpperCase() + fcName.substring(1);
-        const msg = atRoot ? `${name} must end with a ${expectedEnd}` : `${name} in block collection must be sufficiently indented and end with a ${expectedEnd}`;
+        const name2 = fcName[0].toUpperCase() + fcName.substring(1);
+        const msg = atRoot ? `${name2} must end with a ${expectedEnd}` : `${name2} in block collection must be sufficiently indented and end with a ${expectedEnd}`;
         onError(offset, atRoot ? "MISSING_CHAR" : "BAD_INDENT", msg);
         if (ce && ce.source.length !== 1)
           ee.unshift(ce);
@@ -63766,23 +63766,23 @@ var ExitCode;
 function setSecret(secret) {
   issueCommand("add-mask", {}, secret);
 }
-function getInput(name, options) {
-  const val = process.env[`INPUT_${name.replace(/ /g, "_").toUpperCase()}`] || "";
+function getInput(name2, options) {
+  const val = process.env[`INPUT_${name2.replace(/ /g, "_").toUpperCase()}`] || "";
   if (options && options.required && !val) {
-    throw new Error(`Input required and not supplied: ${name}`);
+    throw new Error(`Input required and not supplied: ${name2}`);
   }
   if (options && options.trimWhitespace === false) {
     return val;
   }
   return val.trim();
 }
-function setOutput(name, value) {
+function setOutput(name2, value) {
   const filePath = process.env["GITHUB_OUTPUT"] || "";
   if (filePath) {
-    return issueFileCommand("OUTPUT", prepareKeyValueMessage(name, value));
+    return issueFileCommand("OUTPUT", prepareKeyValueMessage(name2, value));
   }
   process.stdout.write(os4.EOL);
-  issueCommand("set-output", { name }, toCommandValue(value));
+  issueCommand("set-output", { name: name2 }, toCommandValue(value));
 }
 function setFailed(message) {
   process.exitCode = ExitCode.Failure;
@@ -63934,33 +63934,33 @@ function getUserAgent() {
 }
 
 // node_modules/before-after-hook/lib/register.js
-function register(state, name, method, options) {
+function register(state, name2, method, options) {
   if (typeof method !== "function") {
     throw new Error("method for before hook must be a function");
   }
   if (!options) {
     options = {};
   }
-  if (Array.isArray(name)) {
-    return name.reverse().reduce((callback, name2) => {
-      return register.bind(null, state, name2, callback, options);
+  if (Array.isArray(name2)) {
+    return name2.reverse().reduce((callback, name3) => {
+      return register.bind(null, state, name3, callback, options);
     }, method)();
   }
   return Promise.resolve().then(() => {
-    if (!state.registry[name]) {
+    if (!state.registry[name2]) {
       return method(options);
     }
-    return state.registry[name].reduce((method2, registered) => {
+    return state.registry[name2].reduce((method2, registered) => {
       return registered.hook.bind(null, method2, options);
     }, method)();
   });
 }
 
 // node_modules/before-after-hook/lib/add.js
-function addHook(state, kind, name, hook2) {
+function addHook(state, kind, name2, hook2) {
   const orig = hook2;
-  if (!state.registry[name]) {
-    state.registry[name] = [];
+  if (!state.registry[name2]) {
+    state.registry[name2] = [];
   }
   if (kind === "before") {
     hook2 = (method, options) => {
@@ -63985,38 +63985,38 @@ function addHook(state, kind, name, hook2) {
       });
     };
   }
-  state.registry[name].push({
+  state.registry[name2].push({
     hook: hook2,
     orig
   });
 }
 
 // node_modules/before-after-hook/lib/remove.js
-function removeHook(state, name, method) {
-  if (!state.registry[name]) {
+function removeHook(state, name2, method) {
+  if (!state.registry[name2]) {
     return;
   }
-  const index = state.registry[name].map((registered) => {
+  const index = state.registry[name2].map((registered) => {
     return registered.orig;
   }).indexOf(method);
   if (index === -1) {
     return;
   }
-  state.registry[name].splice(index, 1);
+  state.registry[name2].splice(index, 1);
 }
 
 // node_modules/before-after-hook/index.js
 var bind = Function.bind;
 var bindable = bind.bind(bind);
-function bindApi(hook2, state, name) {
+function bindApi(hook2, state, name2) {
   const removeHookRef = bindable(removeHook, null).apply(
     null,
-    name ? [state, name] : [state]
+    name2 ? [state, name2] : [state]
   );
   hook2.api = { remove: removeHookRef };
   hook2.remove = removeHookRef;
   ["before", "error", "after", "wrap"].forEach((kind) => {
-    const args = name ? [state, kind, name] : [state, kind];
+    const args = name2 ? [state, kind, name2] : [state, kind];
     hook2[kind] = hook2.api[kind] = bindable(addHook, null).apply(null, args);
   });
 }
@@ -64117,11 +64117,11 @@ function addQueryParameters(url2, parameters) {
   if (names.length === 0) {
     return url2;
   }
-  return url2 + separator + names.map((name) => {
-    if (name === "q") {
+  return url2 + separator + names.map((name2) => {
+    if (name2 === "q") {
       return "q=" + parameters.q.split("+").map(encodeURIComponent).join("+");
     }
-    return `${name}=${encodeURIComponent(parameters[name])}`;
+    return `${name2}=${encodeURIComponent(parameters[name2])}`;
   }).join("&");
 }
 var urlVariableRegex = /\{[^{}}]+\}/g;
@@ -64944,8 +64944,8 @@ async function fetchWrapper(requestOptions) {
   const parseSuccessResponseBody = requestOptions.request?.parseSuccessResponseBody !== false;
   const body = isPlainObject2(requestOptions.body) || Array.isArray(requestOptions.body) ? JSONStringify(requestOptions.body) : requestOptions.body;
   const requestHeaders = Object.fromEntries(
-    Object.entries(requestOptions.headers).map(([name, value]) => [
-      name,
+    Object.entries(requestOptions.headers).map(([name2, value]) => [
+      name2,
       String(value)
     ])
   );
@@ -67786,17 +67786,17 @@ function decorate(octokit, scope, methodName, defaults4, decorations) {
     }
     if (decorations.renamedParameters) {
       const options2 = requestWithDefaults.endpoint.merge(...args);
-      for (const [name, alias] of Object.entries(
+      for (const [name2, alias] of Object.entries(
         decorations.renamedParameters
       )) {
-        if (name in options2) {
+        if (name2 in options2) {
           octokit.log.warn(
-            `"${name}" parameter is deprecated for "octokit.${scope}.${methodName}()". Use "${alias}" instead`
+            `"${name2}" parameter is deprecated for "octokit.${scope}.${methodName}()". Use "${alias}" instead`
           );
           if (!(alias in options2)) {
-            options2[alias] = options2[name];
+            options2[alias] = options2[name2];
           }
-          delete options2[name];
+          delete options2[name2];
         }
       }
       return requestWithDefaults(options2);
@@ -69095,12 +69095,12 @@ function merge2(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema, mask, name = "partial") {
+function partial(Class2, schema, mask, name2 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name2}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -69440,7 +69440,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name, initializer3, proto, params) {
+function $constructor(name2, initializer3, proto, params) {
   const zodProto = {};
   function Internals(def) {
     this.def = def;
@@ -69458,10 +69458,10 @@ function $constructor(name, initializer3, proto, params) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name)) {
+    } else if (inst._zod.traits.has(name2)) {
       return;
     }
-    inst._zod.traits.add(name);
+    inst._zod.traits.add(name2);
     initializer3(inst, def);
     if (initialized) {
       const own2 = Object.getPrototypeOf(inst);
@@ -69487,7 +69487,7 @@ function $constructor(name, initializer3, proto, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name });
+  Object.defineProperty(Definition, "name", { value: name2 });
   function _(def) {
     const inst = params?.Parent ? newError(Definition) : this;
     init(inst, def);
@@ -69508,10 +69508,10 @@ function $constructor(name, initializer3, proto, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name);
+      return inst?._zod?.traits?.has(name2);
     }
   });
-  Object.defineProperty(_, "name", { value: name });
+  Object.defineProperty(_, "name", { value: name2 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -69521,8 +69521,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name) {
-    super(`Encountered unidirectional transform during encode: ${name}`);
+  constructor(name2) {
+    super(`Encountered unidirectional transform during encode: ${name2}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -81049,13 +81049,13 @@ ${code}
   return fn;
 }
 function addConstant(ctx, value) {
-  for (const [name2, v] of ctx.constants) {
+  for (const [name3, v] of ctx.constants) {
     if (v === value)
-      return name2;
+      return name3;
   }
-  const name = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name, value);
-  return name;
+  const name2 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name2, value);
+  return name2;
 }
 function addUserConstant(ctx, fn) {
   ctx.definite = false;
@@ -87815,10 +87815,16 @@ var TriageSchema = external_exports.object({
 var MARKER_PREFIX = "review-agent";
 var fingerprintMarker = (fp) => `<!-- ${MARKER_PREFIX}:fp=${fp} -->`;
 var shaMarker = (sha) => `<!-- ${MARKER_PREFIX}:sha=${sha} -->`;
+var metaMarker = (m) => `<!-- ${MARKER_PREFIX}:meta=${m.target}:${m.severity}:${m.gated ? "gate" : "open"} -->`;
+var stateMarker = (s) => `<!-- ${MARKER_PREFIX}:state=${encodeURIComponent(JSON.stringify(s)).replaceAll("-", "%2D")} -->`;
+var META_RE = /<!-- review-agent:meta=([A-Za-z0-9-]+):(critical|high|medium|low):(gate|open) -->/;
+var STATE_RE = /<!-- review-agent:state=([^\s>]+) -->/;
 var FINGERPRINT_RE = /<!-- review-agent:fp=([a-f0-9]+) -->/;
 var SHA_RE = /<!-- review-agent:sha=([a-f0-9]{7,40}) -->/;
 
 // src/findings.ts
+var ALREADY_REPORTED = "already reported";
+var OVER_LIMIT = "over max_findings";
 function enabledRules(cfg) {
   return new Map(cfg.rules.filter((r) => r.enabled).map((r) => [r.id, r]));
 }
@@ -87834,6 +87840,14 @@ function fingerprint(f) {
   return createHash("sha256").update(`${f.path}
 ${f.rule_id ?? f.category}
 ${title}`).digest("hex").slice(0, 16);
+}
+function alreadyReported(f, comments) {
+  const fp = fingerprint(f);
+  const target = f.rule_id ?? f.category;
+  return comments.find((c) => {
+    if (c.fingerprint === fp) return c.line !== null || !!c.resolved;
+    return c.path === f.path && c.line === f.line && c.meta?.target === target && severityRank(f.severity) >= severityRank(c.meta.severity);
+  });
 }
 function postProcess(findings, ctx, cfg) {
   const dropped = [];
@@ -87867,40 +87881,54 @@ function postProcess(findings, ctx, cfg) {
     } else dropped.push({ finding: f, reason: "duplicate" });
   }
   list = [...best.values()];
-  const existing = new Set(ctx.existingComments.map((c) => c.fingerprint));
   list = list.filter((f) => {
-    if (!existing.has(fingerprint(f))) return true;
-    dropped.push({ finding: f, reason: "already reported" });
+    const existing = alreadyReported(f, ctx.existingComments);
+    if (!existing) return true;
+    dropped.push({ finding: f, reason: ALREADY_REPORTED, existing });
     return false;
   });
+  const failsCheck = (f) => cfg.gate.mode === "fail" && isGated(f, cfg);
   const conf = (f) => f.confidence === "confirmed" ? 0 : 1;
   list.sort(
-    (a, b) => severityRank(a.severity) - severityRank(b.severity) || conf(a) - conf(b) || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) || a.line - b.line
+    (a, b) => Number(failsCheck(b)) - Number(failsCheck(a)) || severityRank(a.severity) - severityRank(b.severity) || conf(a) - conf(b) || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) || a.line - b.line
   );
-  for (const f of list.slice(cfg.max_findings))
-    dropped.push({ finding: f, reason: "over max_findings" });
-  list = list.slice(0, cfg.max_findings);
   const inline = [];
   const summaryOnly = [];
+  const over = list.slice(cfg.max_findings);
+  for (const f of over.filter((f2) => !failsCheck(f2)))
+    dropped.push({ finding: f, reason: OVER_LIMIT });
+  list = list.slice(0, cfg.max_findings);
   for (const f of list) {
     const infoOnly = !!f.rule_id && rules.get(f.rule_id)?.level === "info";
     const commentable = files.get(f.path)?.commentableLines.has(f.line);
     (commentable && !infoOnly ? inline : summaryOnly).push(f);
   }
+  summaryOnly.push(...over.filter(failsCheck));
   return { inline, summaryOnly, dropped };
 }
 
 // src/agent/pricing.ts
+var OPUS = { input: 4, output: 20, cacheRead: 0.2 };
+var SONNET = { input: 2, output: 10, cacheRead: 0.1 };
 var PRICES = {
-  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
-  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
+  "claude-opus-5-6": OPUS,
+  "claude-opus-5-5": OPUS,
   "claude-opus-5": { input: 5, output: 25, cacheRead: 0.5 },
-  "claude-fable-5-2": { input: 8, output: 40, cacheRead: 0.2 }
+  "claude-sonnet-5-6": SONNET,
+  "claude-sonnet-5-5": SONNET,
+  "claude-sonnet-5": { input: 2, output: 10, cacheRead: 0.2 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
+  "claude-fable-5-2": { input: 8, output: 40, cacheRead: 0.2 },
+  "claude-fable-5-1": { input: 10, output: 50, cacheRead: 0.25 }
+};
+var LONG_PROMPT = {
+  "claude-haiku-5-5": { above: 1e5, price: { input: 0.5, output: 2.5, cacheRead: 0.05 } }
 };
 function estimateCostUsd(model, usage) {
   const known = PRICES[model];
-  const p = known ?? PRICES["claude-opus-5-5"];
+  const long = LONG_PROMPT[model];
+  const prompt = usage.inputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;
+  const p = long && prompt > long.above ? long.price : known ?? OPUS;
   const usd2 = (usage.inputTokens * p.input + usage.outputTokens * p.output + usage.cacheReadTokens * p.cacheRead + usage.cacheWriteTokens * p.input * 1.25) / 1e6;
   return { usd: usd2, exact: known !== void 0 };
 }
@@ -88172,7 +88200,7 @@ function renderToolFinding(f) {
   const lines = [`- id: ${f.id}`, `  ${f.tool} \xB7 ${f.ruleId} (${f.level}) at ${loc(f.location)}`];
   lines.push(`  message: ${f.message}`);
   if (f.related.length) lines.push(`  related: ${f.related.map(loc).join(", ")}`);
-  return lines.join("\n");
+  return lines.map((l) => l.replace(/[\r\n]+/g, " ").replace(/<(?=\/?tool_findings)/gi, "&lt;")).join("\n");
 }
 function renderRule(r) {
   const lines = [`- ${r.id} (${r.level}): ${r.description.trim()}`];
@@ -88262,20 +88290,20 @@ ${a.text}
 // src/agent/tools.ts
 import { execFile } from "node:child_process";
 import { readdir as readdir3, stat as stat4 } from "node:fs/promises";
-import path5 from "node:path";
+import path6 from "node:path";
 
 // node_modules/@anthropic-ai/sdk/helpers/beta/zod.mjs
 function betaZodTool(options) {
-  const { name, inputSchema, description, run: run2, ...extraProps } = options;
+  const { name: name2, inputSchema, description, run: run2, ...extraProps } = options;
   const jsonSchema = toJSONSchema(inputSchema, { reused: "ref" });
   if (jsonSchema.type !== "object") {
-    throw new Error(`Zod schema for tool "${name}" must be an object, but got ${jsonSchema.type}`);
+    throw new Error(`Zod schema for tool "${name2}" must be an object, but got ${jsonSchema.type}`);
   }
   const objectSchema = jsonSchema;
   return {
     ...extraProps,
     type: "custom",
-    name,
+    name: name2,
     input_schema: objectSchema,
     description,
     run: run2,
@@ -88285,606 +88313,6 @@ function betaZodTool(options) {
 
 // src/agent/tools.ts
 init_transform_json_schema();
-
-// src/agent/sandbox.ts
-import { open as open4, realpath as realpath2, stat as stat3 } from "node:fs/promises";
-import path4 from "node:path";
-var SandboxError = class extends Error {
-  constructor(message) {
-    super(message);
-    this.name = "SandboxError";
-  }
-};
-var SENSITIVE_BASENAME = [
-  /^\.env(\..*)?$/,
-  /\.pem$/,
-  /\.key$/,
-  /^id_rsa/,
-  /^\.npmrc$/,
-  /^\.netrc$/
-];
-function isBlockedPath(relPath) {
-  const segments = relPath.split(/[\\/]/).filter(Boolean);
-  const base = segments[segments.length - 1] ?? "";
-  return segments.includes(".git") || SENSITIVE_BASENAME.some((re2) => re2.test(base));
-}
-function isInside(root, target) {
-  const rel = path4.relative(root, target);
-  return rel === "" || !rel.startsWith("..") && !path4.isAbsolute(rel);
-}
-async function realpathLenient(target) {
-  let current = target;
-  const tail = [];
-  for (; ; ) {
-    try {
-      const real = await realpath2(current);
-      return path4.join(real, ...tail.reverse());
-    } catch (err) {
-      const code = err.code;
-      if (code !== "ENOENT" && code !== "ENOTDIR") throw new SandboxError("Cannot resolve path");
-      const parent = path4.dirname(current);
-      if (parent === current) throw new SandboxError("Cannot resolve path");
-      tail.push(path4.basename(current));
-      current = parent;
-    }
-  }
-}
-async function resolveInWorkspace(root, relPath) {
-  if (relPath.includes("\0")) throw new SandboxError("Invalid path");
-  if (path4.isAbsolute(relPath) || path4.win32.isAbsolute(relPath)) {
-    throw new SandboxError("Absolute paths are not allowed; use a repo-relative path");
-  }
-  const rootAbs = path4.resolve(root);
-  const abs = path4.resolve(rootAbs, relPath);
-  if (!isInside(rootAbs, abs)) throw new SandboxError("Path escapes the repository");
-  const segments = path4.relative(rootAbs, abs).split(path4.sep).filter(Boolean);
-  if (segments.includes(".git")) throw new SandboxError("Access to .git is not allowed");
-  const base = segments[segments.length - 1] ?? "";
-  if (SENSITIVE_BASENAME.some((re2) => re2.test(base))) {
-    throw new SandboxError("Access to this file is not allowed (sensitive file)");
-  }
-  let rootReal;
-  try {
-    rootReal = await realpath2(rootAbs);
-  } catch {
-    throw new SandboxError("Workspace not found");
-  }
-  const real = await realpathLenient(abs);
-  if (!isInside(rootReal, real)) throw new SandboxError("Path escapes the repository");
-  const realSegments = path4.relative(rootReal, real).split(path4.sep).filter(Boolean);
-  const realBase = realSegments[realSegments.length - 1] ?? "";
-  if (realSegments.includes(".git") || SENSITIVE_BASENAME.some((re2) => re2.test(realBase))) {
-    throw new SandboxError("Access to this file is not allowed");
-  }
-  return real;
-}
-async function readTextFile(absPath, maxBytes = 1e6) {
-  let info2;
-  try {
-    info2 = await stat3(absPath);
-  } catch {
-    throw new SandboxError("File not found");
-  }
-  if (!info2.isFile()) throw new SandboxError("Not a regular file");
-  if (info2.size > maxBytes) {
-    throw new SandboxError(`File too large (${info2.size} bytes, limit ${maxBytes})`);
-  }
-  const fh = await open4(absPath, "r");
-  try {
-    const buf = Buffer.alloc(info2.size);
-    const { bytesRead } = await fh.read(buf, 0, info2.size, 0);
-    const data = buf.subarray(0, bytesRead);
-    if (data.subarray(0, 8192).includes(0)) throw new SandboxError("Binary file");
-    return data.toString("utf8");
-  } finally {
-    await fh.close();
-  }
-}
-
-// src/agent/tools.ts
-var MAX_DIFF_CHARS = 6e4;
-var MAX_READ_LINES = 400;
-var MAX_GREP_MATCHES = 100;
-var MAX_DIR_ENTRIES = 200;
-var MAX_WALK_FILE_BYTES = 1e6;
-var FindingCollector = class {
-  findings = [];
-  maxAccepted;
-  // No parameter properties: evals run this file under node's type stripping.
-  constructor(maxAccepted) {
-    this.maxAccepted = maxAccepted;
-  }
-  add(f) {
-    if (this.findings.length >= this.maxAccepted) {
-      throw new ToolError(
-        `Finding limit reached (${this.maxAccepted}). Stop reporting; the most important findings are already recorded. Finish with your summary.`
-      );
-    }
-    this.findings.push(f);
-  }
-};
-var TriageCollector = class {
-  byId = /* @__PURE__ */ new Map();
-  get verdicts() {
-    return [...this.byId.values()];
-  }
-  set(t) {
-    this.byId.set(t.id, t);
-  }
-};
-async function guarded(fn) {
-  try {
-    return await fn();
-  } catch (err) {
-    if (err instanceof SandboxError) throw new ToolError(err.message);
-    throw err;
-  }
-}
-function withLineNumbers(lines, first) {
-  const width = String(first + lines.length - 1).length;
-  return lines.map((l, i) => `${String(first + i).padStart(Math.max(width, 4))}| ${l}`).join("\n");
-}
-function truncateOutput(text, maxChars) {
-  if (text.length <= maxChars) return text;
-  const cut = text.lastIndexOf("\n", maxChars);
-  const kept = text.slice(0, cut > 0 ? cut : maxChars);
-  const remaining = text.slice(kept.length).split("\n").length - 1;
-  return `${kept}
-[truncated: ${remaining} more lines \u2014 call read_file for the rest]`;
-}
-function execGit(args, cwd) {
-  return new Promise((resolve2, reject) => {
-    execFile(
-      "git",
-      args,
-      { cwd, timeout: 1e4, maxBuffer: 2 * 1024 * 1024, encoding: "utf8" },
-      (err, stdout, stderr) => {
-        if (!err) return resolve2({ code: 0, stdout, stderr });
-        const e = err;
-        if (typeof e.code === "number") return resolve2({ code: e.code, stdout, stderr });
-        if (e.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
-          return resolve2({ code: 0, stdout: String(stdout ?? ""), stderr });
-        }
-        reject(err);
-      }
-    );
-  });
-}
-async function walkGrep(root, re2, glob2) {
-  const out = [];
-  const skip = /* @__PURE__ */ new Set([".git", "node_modules", "dist"]);
-  async function walk3(dir) {
-    if (out.length > MAX_GREP_MATCHES) return;
-    const entries = await readdir3(dir, { withFileTypes: true });
-    entries.sort((a, b) => a.name.localeCompare(b.name));
-    for (const e of entries) {
-      if (out.length > MAX_GREP_MATCHES) return;
-      const abs = path5.join(dir, e.name);
-      const rel = path5.relative(root, abs).split(path5.sep).join("/");
-      if (e.isDirectory()) {
-        if (!skip.has(e.name)) await walk3(abs);
-      } else if (e.isFile()) {
-        if (isBlockedPath(rel) || glob2 && !path5.matchesGlob(rel, glob2)) continue;
-        let text;
-        try {
-          const info2 = await stat4(abs);
-          if (info2.size > MAX_WALK_FILE_BYTES) continue;
-          text = await readTextFile(abs, MAX_WALK_FILE_BYTES);
-        } catch {
-          continue;
-        }
-        const lines = text.split("\n");
-        for (let i = 0; i < lines.length && out.length <= MAX_GREP_MATCHES; i++) {
-          if (re2.test(lines[i])) out.push(`${rel}:${i + 1}:${lines[i]}`);
-        }
-      }
-    }
-  }
-  await walk3(root);
-  return out;
-}
-function createTools(deps) {
-  const { workspace, diff, collector } = deps;
-  const ruleIds = new Set(deps.ruleIds ?? []);
-  const getDiff = betaZodTool({
-    name: "get_diff",
-    description: "Show the diff under review. Without `path`, lists every changed file with its status and +/- line counts. With `path`, returns that file's hunks with new-file line numbers in a left gutter (removed lines have a blank gutter); only lines with a number can carry a finding. Output is capped at about 60k characters.",
-    inputSchema: external_exports.object({
-      path: external_exports.string().optional().describe("Repo-relative path of a changed file")
-    }),
-    strict: true,
-    run: async ({ path: p }) => {
-      if (!p) {
-        if (diff.files.length === 0) return "No changed files.";
-        return diff.files.map(
-          (f) => `${f.status.padEnd(8)} ${f.path}${f.previousPath ? ` (from ${f.previousPath})` : ""}  +${f.additions} -${f.deletions}${f.binary ? " [binary]" : ""}`
-        ).join("\n");
-      }
-      const file2 = diff.files.find((f) => f.path === p);
-      if (!file2) {
-        throw new ToolError(
-          `"${p}" is not in the diff. Changed files:
-${diff.files.map((f) => f.path).join("\n")}`
-        );
-      }
-      if (file2.binary) return "Binary file; no textual diff.";
-      return truncateOutput(annotateWithLineNumbers(file2), MAX_DIFF_CHARS);
-    }
-  });
-  const readFile3 = betaZodTool({
-    name: "read_file",
-    description: "Read a text file from the checked-out repository (the PR head), with line numbers. Use it to see the context around a change: callers, definitions, types, tests. Returns at most 400 lines per call; use start_line/end_line (1-based, inclusive) to page. Cannot read .git, secrets (.env, keys), binary files or files over 1 MB.",
-    inputSchema: external_exports.object({
-      path: external_exports.string().describe("Repo-relative file path"),
-      start_line: external_exports.number().int().min(1).optional().describe("First line to return (default 1)"),
-      end_line: external_exports.number().int().min(1).optional().describe("Last line to return, inclusive")
-    }),
-    strict: true,
-    run: async ({ path: p, start_line, end_line }) => {
-      const text = await guarded(async () => readTextFile(await resolveInWorkspace(workspace, p)));
-      const all = text.split("\n");
-      if (all[all.length - 1] === "") all.pop();
-      const total = all.length;
-      const start = start_line ?? 1;
-      if (start > total && total > 0)
-        throw new ToolError(`start_line ${start} is beyond the end of the file (${total} lines)`);
-      let end = Math.min(end_line ?? total, total);
-      if (end < start) throw new ToolError("end_line must be >= start_line");
-      let note = "";
-      if (end - start + 1 > MAX_READ_LINES) {
-        end = start + MAX_READ_LINES - 1;
-        note = `
-[clamped to ${MAX_READ_LINES} lines; file has ${total} lines \u2014 call again with start_line=${end + 1} for more]`;
-      }
-      if (total === 0) return "[empty file]";
-      return `${withLineNumbers(all.slice(start - 1, end), start)}${note}
-[lines ${start}-${end} of ${total}]`;
-    }
-  });
-  const grep = betaZodTool({
-    name: "grep",
-    description: "Search the repository with a regular expression (extended regex, one line per match as path:line:text). Use it to find callers, definitions and other usages of a symbol touched by the diff. Optional `path_glob` restricts files (e.g. 'src/**/*.ts'). Returns at most 100 matches; binary files and secrets are skipped.",
-    inputSchema: external_exports.object({
-      pattern: external_exports.string().min(1).describe("Extended regular expression"),
-      path_glob: external_exports.string().optional().describe("Glob limiting which files are searched")
-    }),
-    strict: true,
-    run: async ({ pattern, path_glob }) => {
-      let re2;
-      try {
-        re2 = new RegExp(pattern);
-      } catch (err) {
-        throw new ToolError(`Invalid regex: ${err.message}`);
-      }
-      if (path_glob && (path_glob.startsWith(":") || path_glob.startsWith("/") || path_glob.includes(".."))) {
-        throw new ToolError("Invalid path_glob; use a relative glob like 'src/**/*.ts'");
-      }
-      let lines = null;
-      try {
-        const args = ["grep", "-n", "-I", "-E", "--no-color", "-e", pattern];
-        if (path_glob) args.push("--", path_glob);
-        const res = await execGit(args, workspace);
-        if (res.code === 0) lines = res.stdout.split("\n").filter(Boolean);
-        else if (res.code === 1) lines = [];
-        else if (!/not a git repository/i.test(res.stderr)) {
-          throw new ToolError(
-            `grep failed: ${res.stderr.trim().slice(0, 300) || `exit ${res.code}`}`
-          );
-        }
-      } catch (err) {
-        if (err instanceof ToolError) throw err;
-        if (err.killed)
-          throw new ToolError("grep timed out; use a narrower pattern or path_glob");
-      }
-      if (lines === null) lines = await walkGrep(workspace, re2, path_glob);
-      lines = lines.filter((l) => !isBlockedPath(l.split(":", 1)[0] ?? ""));
-      if (lines.length === 0) return "No matches.";
-      const shown = lines.slice(0, MAX_GREP_MATCHES).map((l) => l.length > 300 ? `${l.slice(0, 300)}\u2026` : l);
-      const more = lines.length > MAX_GREP_MATCHES ? `
-[truncated: showing first ${MAX_GREP_MATCHES} matches; narrow the pattern or path_glob]` : "";
-      return shown.join("\n") + more;
-    }
-  });
-  const listDir = betaZodTool({
-    name: "list_dir",
-    description: "List the entries of a directory in the repository (directories end with '/'). Without `path` lists the repository root. Returns at most 200 entries, sorted; .git is hidden.",
-    inputSchema: external_exports.object({
-      path: external_exports.string().optional().describe("Repo-relative directory path (default: root)")
-    }),
-    strict: true,
-    run: async ({ path: p }) => {
-      const abs = await guarded(() => resolveInWorkspace(workspace, p && p !== "" ? p : "."));
-      let entries;
-      try {
-        entries = await readdir3(abs, { withFileTypes: true });
-      } catch {
-        throw new ToolError(`Cannot list "${p ?? "."}": not a directory`);
-      }
-      const names = entries.filter((e) => e.name !== ".git").map((e) => e.isDirectory() ? `${e.name}/` : e.name).sort();
-      const shown = names.slice(0, MAX_DIR_ENTRIES);
-      if (shown.length === 0) return "[empty directory]";
-      return shown.join("\n") + (names.length > shown.length ? `
-[truncated: ${names.length - shown.length} more entries]` : "");
-    }
-  });
-  const reportFinding = betaZodTool({
-    name: "report_finding",
-    description: "Record one defect found in the diff. Call once per distinct problem, after you verified it with read_file/grep. `path` must be a changed file and `line` a line of the current diff (added or context line, as shown by get_diff); other lines are rejected. Requires a concrete failure_scenario. Use `suggestion` only for an exact drop-in replacement of that line. Set `rule_id` only for violations of a listed repository rule.",
-    inputSchema: FindingSchema,
-    strict: true,
-    run: async (finding) => {
-      const file2 = diff.files.find((f) => f.path === finding.path);
-      if (!file2) {
-        throw new ToolError(
-          `"${finding.path}" is not a changed file in this diff. Changed files:
-${diff.files.map((f) => f.path).join("\n")}`
-        );
-      }
-      if (!file2.commentableLines.has(finding.line)) {
-        const nearest = [...file2.commentableLines].sort((a, b) => Math.abs(a - finding.line) - Math.abs(b - finding.line) || a - b).slice(0, 5);
-        throw new ToolError(
-          `Line ${finding.line} of ${finding.path} is not part of the current diff. You can only comment on lines of the diff. Nearest valid lines: ${nearest.join(", ") || "none"}. Call report_finding again with one of these.`
-        );
-      }
-      if (finding.rule_id !== void 0 && !ruleIds.has(finding.rule_id)) {
-        throw new ToolError(
-          ruleIds.size === 0 ? "This repository defines no rules; omit rule_id." : `Unknown rule_id "${finding.rule_id}". Valid IDs: ${[...ruleIds].join(", ")}. Omit rule_id for defects outside these rules.`
-        );
-      }
-      collector.add(finding);
-      return `Recorded finding #${collector.findings.length}`;
-    }
-  });
-  const tools = [getDiff, readFile3, grep, listDir, reportFinding];
-  const toolFindings = new Map((deps.toolFindings ?? []).map((f) => [f.id, f]));
-  const triage = deps.triage;
-  if (toolFindings.size > 0 && triage) {
-    tools.push(
-      betaZodTool({
-        name: "classify_tool_finding",
-        description: "Record your verdict on one finding from a deterministic tool listed in the user message. Read the code at its location and at every related location first. Use confirmed only for a real problem you traced in the code, false_positive when the tool matched something that is not a problem (for example code that looks alike but has different responsibilities), uncertain when the code does not settle it, accepted when the code or docs show the choice is deliberate and justified. Call it once per listed finding; calling again for the same id replaces the verdict.",
-        inputSchema: TriageSchema,
-        strict: true,
-        run: async (t) => {
-          if (!toolFindings.has(t.id)) {
-            throw new ToolError(
-              `Unknown tool finding id "${t.id}". Valid ids: ${[...toolFindings.keys()].join(", ")}`
-            );
-          }
-          triage.set(t);
-          const left = [...toolFindings.keys()].filter(
-            (id) => !triage.verdicts.some((v) => v.id === id)
-          );
-          return left.length === 0 ? "Recorded. Every tool finding has a verdict." : `Recorded. ${left.length} tool finding(s) still without a verdict: ${left.join(", ")}`;
-        }
-      })
-    );
-  }
-  return tools.map(
-    (tool) => "input_schema" in tool ? {
-      ...tool,
-      input_schema: transformJSONSchema(tool.input_schema)
-    } : tool
-  );
-}
-
-// src/agent/run.ts
-var FALLBACK_MODELS = /* @__PURE__ */ new Set([
-  "claude-opus-5-5",
-  "claude-sonnet-5-5",
-  "claude-opus-5",
-  "claude-fable-5-2",
-  "claude-fable-5-1"
-]);
-function deriveStatus(stopReason) {
-  switch (stopReason) {
-    case "end_turn":
-    case "stop_sequence":
-      return "complete";
-    case "refusal":
-      return "refusal";
-    case "max_tokens":
-      return "max_tokens";
-    case "tool_use":
-    case "pause_turn":
-      return "max_turns";
-    default:
-      return "complete";
-  }
-}
-function emptyUsage() {
-  return { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, requests: 0 };
-}
-function addUsage(totals, usage) {
-  const u = usage ?? {};
-  return {
-    inputTokens: totals.inputTokens + (u.input_tokens ?? 0),
-    outputTokens: totals.outputTokens + (u.output_tokens ?? 0),
-    cacheReadTokens: totals.cacheReadTokens + (u.cache_read_input_tokens ?? 0),
-    cacheWriteTokens: totals.cacheWriteTokens + (u.cache_creation_input_tokens ?? 0),
-    requests: totals.requests + 1
-  };
-}
-function buildRequestParams(cfg, userMessage) {
-  const base = {
-    model: cfg.model,
-    max_tokens: 16e3,
-    // per request; fits the non-streaming limit with room for thinking
-    output_config: { effort: cfg.effort },
-    cache_control: { type: "ephemeral" },
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: userMessage }],
-    max_iterations: cfg.max_turns
-  };
-  if (FALLBACK_MODELS.has(cfg.model)) {
-    return {
-      ...base,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default"
-    };
-  }
-  return base;
-}
-async function runReview(input2) {
-  const { ctx, cfg, workspace, apiKey, repoInstructions, signal } = input2;
-  const log = input2.log ?? (() => {
-  });
-  const started = Date.now();
-  let usage = emptyUsage();
-  const triage = new TriageCollector();
-  const finish = (status, summary2, findings) => ({
-    findings,
-    summary: summary2,
-    status,
-    usage,
-    estimatedCostUsd: estimateCostUsd(cfg.model, usage).usd,
-    durationMs: Date.now() - started,
-    model: cfg.model,
-    triage: triage.verdicts
-  });
-  if (ctx.diff.files.length === 0) return finish("complete", "", []);
-  const collector = new FindingCollector(cfg.max_findings * 3);
-  const rules = [...enabledRules(cfg).values()];
-  const tools = createTools({
-    workspace,
-    diff: ctx.diff,
-    collector,
-    ruleIds: rules.map((r) => r.id),
-    toolFindings: ctx.toolFindings,
-    triage
-  });
-  const userMessage = buildUserMessage({
-    pr: ctx.pr,
-    diff: ctx.diff,
-    incremental: ctx.incremental,
-    lastReviewedSha: ctx.lastReviewedSha,
-    language: cfg.language,
-    repoInstructions,
-    skippedFiles: ctx.skippedFiles,
-    rules,
-    toolFindings: ctx.toolFindings
-  });
-  try {
-    const client = input2.client ?? new Anthropic({ apiKey, maxRetries: 3, timeout: 10 * 60 * 1e3 });
-    const runner = client.beta.messages.toolRunner(
-      { ...buildRequestParams(cfg, userMessage), tools },
-      signal ? { signal } : void 0
-    );
-    let last;
-    for await (const message of runner) {
-      last = message;
-      if (!last) continue;
-      usage = addUsage(usage, last.usage);
-      const u = last.usage;
-      log(
-        `request #${usage.requests}: stop_reason=${last.stop_reason} in=${u?.input_tokens ?? 0} out=${u?.output_tokens ?? 0} cache_read=${u?.cache_read_input_tokens ?? 0} findings=${collector.findings.length}`
-      );
-    }
-    const summary2 = last ? last.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim() : "";
-    return finish(deriveStatus(last?.stop_reason), summary2, collector.findings);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    log(`agent error: ${message}`);
-    return finish(
-      "error",
-      apiKey ? message.split(apiKey).join("[redacted]") : message,
-      collector.findings
-    );
-  }
-}
-
-// src/config.ts
-var import_yaml = __toESM(require_dist2(), 1);
-function parseConfig(yamlText, overrides) {
-  let raw = {};
-  if (yamlText !== null && yamlText.trim() !== "") {
-    try {
-      raw = (0, import_yaml.parse)(yamlText) ?? {};
-    } catch (err) {
-      throw new Error(`Invalid .review-agent.yml: ${err.message}`);
-    }
-    if (typeof raw !== "object" || Array.isArray(raw)) {
-      throw new Error("Invalid .review-agent.yml: top level must be a mapping");
-    }
-  }
-  const merged = { ...raw };
-  if (overrides.model) merged.model = overrides.model;
-  if (overrides.effort) merged.effort = overrides.effort;
-  if (overrides.max_findings !== void 0 && !Number.isNaN(overrides.max_findings)) {
-    merged.max_findings = overrides.max_findings;
-  }
-  const parsed = ConfigSchema.safeParse(merged);
-  if (!parsed.success) {
-    const issues = parsed.error.issues.map((i) => `${i.path.length ? i.path.join(".") : "(root)"}: ${i.message}`).join("; ");
-    throw new Error(`Invalid .review-agent.yml: ${issues}`);
-  }
-  return parsed.data;
-}
-
-// src/exceptions.ts
-var MIN_REASON = 10;
-var MAX_BLOCK = 5;
-var DIRECTIVE_RE = /reviewee-ignore\s+([A-Za-z0-9][A-Za-z0-9-]*)(?:\s+--\s*(.*))?/;
-var COMMENT_ONLY_RE = /^\s*(?:\/\/|#|--|;|\/\*|\*|<!--)/;
-function cleanComment(text) {
-  return text.replace(/^\s*(?:\/\/+|#+|--|;+|\/\*+|\*+|<!--)\s?/, "").replace(/\s*(?:\*\/|-->)\s*$/, "").trim();
-}
-function cleanReason(text) {
-  return text.replace(/\s*(?:\*\/|-->)\s*$/, "").replace(/\s+/g, " ").trim();
-}
-function directivesFor(lines, line) {
-  const out = [];
-  const own2 = lines[line - 1];
-  const sameLine = own2 === void 0 ? null : DIRECTIVE_RE.exec(own2);
-  if (sameLine?.[1]) {
-    out.push({ target: sameLine[1], reason: cleanReason(sameLine[2] ?? ""), line });
-  }
-  let first = line;
-  while (first - 1 >= 1 && line - (first - 1) <= MAX_BLOCK && COMMENT_ONLY_RE.test(lines[first - 2] ?? "")) {
-    first--;
-  }
-  for (let n = first; n < line; n++) {
-    const m = DIRECTIVE_RE.exec(lines[n - 1] ?? "");
-    if (!m?.[1]) continue;
-    const parts = [m[2] ?? ""];
-    for (let k = n + 1; k < line && !DIRECTIVE_RE.test(lines[k - 1] ?? ""); k++) {
-      parts.push(cleanComment(lines[k - 1] ?? ""));
-    }
-    out.push({ target: m[1], reason: cleanReason(parts.join(" ")), line: n });
-  }
-  return out;
-}
-function applyExceptions(findings, cfg, diff, sources) {
-  const rules = enabledRules(cfg);
-  const files = new Map(diff.files.map((f) => [f.path, f]));
-  const result = { kept: [], suppressed: [], rejected: [] };
-  for (const finding of findings) {
-    const lines = sources.get(finding.path);
-    const target = finding.rule_id ?? finding.category;
-    const directive = lines ? directivesFor(lines, finding.line).find((d) => d.target === target) : void 0;
-    if (!directive) {
-      result.kept.push(finding);
-      continue;
-    }
-    const isProtected = finding.rule_id ? !!rules.get(finding.rule_id)?.protected : PROTECTED_CATEGORIES.has(finding.category);
-    if (isProtected || directive.reason.length < MIN_REASON) {
-      result.kept.push(finding);
-      result.rejected.push({
-        finding,
-        directiveLine: directive.line,
-        problem: isProtected ? "protected" : "missing_reason"
-      });
-      continue;
-    }
-    result.suppressed.push({
-      finding,
-      reason: directive.reason,
-      directiveLine: directive.line,
-      addedInPr: !!files.get(finding.path)?.addedLines.has(directive.line)
-    });
-  }
-  return result;
-}
 
 // node_modules/balanced-match/dist/esm/index.js
 var range = (a, b, str2) => {
@@ -90269,11 +89697,11 @@ var cachedMinimatch = (pattern, options) => {
   return mm;
 };
 var defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-var path6 = {
+var path4 = {
   win32: { sep: "\\" },
   posix: { sep: "/" }
 };
-var sep2 = defaultPlatform === "win32" ? path6.win32.sep : path6.posix.sep;
+var sep2 = defaultPlatform === "win32" ? path4.win32.sep : path4.posix.sep;
 minimatch.sep = sep2;
 var GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
 minimatch.GLOBSTAR = GLOBSTAR;
@@ -91530,6 +90958,628 @@ minimatch.Minimatch = Minimatch;
 minimatch.escape = escape2;
 minimatch.unescape = unescape2;
 
+// src/agent/sandbox.ts
+import { open as open4, realpath as realpath2, stat as stat3 } from "node:fs/promises";
+import path5 from "node:path";
+var SandboxError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "SandboxError";
+  }
+};
+var SENSITIVE_BASENAME = [
+  /^\.env(rc|\..*)?$/i,
+  /\.(pem|key|p12|pfx|jks|keystore|ppk)$/i,
+  /^id_(rsa|dsa|ecdsa|ed25519)/i,
+  /^\.(npmrc|netrc|pypirc|pgpass|htpasswd|git-credentials)$/i,
+  // Exact names: source files such as credentials.ts stay readable.
+  /^\.?credentials(\.json)?$/i
+];
+var SENSITIVE_DIRS = /* @__PURE__ */ new Set([".git", ".ssh", ".gnupg"]);
+var SENSITIVE_PATH = /(^|\/)\.(kube\/config|docker\/config\.json)$/i;
+function isBlockedPath(relPath) {
+  const segments = relPath.split(/[\\/]/).filter(Boolean);
+  const base = segments[segments.length - 1] ?? "";
+  return segments.some((s) => SENSITIVE_DIRS.has(s)) || SENSITIVE_BASENAME.some((re2) => re2.test(base)) || SENSITIVE_PATH.test(segments.join("/"));
+}
+function isInside(root, target) {
+  const rel = path5.relative(root, target);
+  return rel === "" || !rel.startsWith("..") && !path5.isAbsolute(rel);
+}
+async function realpathLenient(target) {
+  let current = target;
+  const tail = [];
+  for (; ; ) {
+    try {
+      const real = await realpath2(current);
+      return path5.join(real, ...tail.reverse());
+    } catch (err) {
+      const code = err.code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") throw new SandboxError("Cannot resolve path");
+      const parent = path5.dirname(current);
+      if (parent === current) throw new SandboxError("Cannot resolve path");
+      tail.push(path5.basename(current));
+      current = parent;
+    }
+  }
+}
+async function resolveInWorkspace(root, relPath) {
+  if (relPath.includes("\0")) throw new SandboxError("Invalid path");
+  if (path5.isAbsolute(relPath) || path5.win32.isAbsolute(relPath)) {
+    throw new SandboxError("Absolute paths are not allowed; use a repo-relative path");
+  }
+  const rootAbs = path5.resolve(root);
+  const abs = path5.resolve(rootAbs, relPath);
+  if (!isInside(rootAbs, abs)) throw new SandboxError("Path escapes the repository");
+  if (isBlockedPath(path5.relative(rootAbs, abs))) {
+    throw new SandboxError("Access to this file is not allowed (sensitive file)");
+  }
+  let rootReal;
+  try {
+    rootReal = await realpath2(rootAbs);
+  } catch {
+    throw new SandboxError("Workspace not found");
+  }
+  const real = await realpathLenient(abs);
+  if (!isInside(rootReal, real)) throw new SandboxError("Path escapes the repository");
+  if (isBlockedPath(path5.relative(rootReal, real))) {
+    throw new SandboxError("Access to this file is not allowed (sensitive file)");
+  }
+  return real;
+}
+async function readTextFile(absPath, maxBytes = 1e6) {
+  let info2;
+  try {
+    info2 = await stat3(absPath);
+  } catch {
+    throw new SandboxError("File not found");
+  }
+  if (!info2.isFile()) throw new SandboxError("Not a regular file");
+  if (info2.size > maxBytes) {
+    throw new SandboxError(`File too large (${info2.size} bytes, limit ${maxBytes})`);
+  }
+  const fh = await open4(absPath, "r");
+  try {
+    const buf = Buffer.alloc(info2.size);
+    const { bytesRead } = await fh.read(buf, 0, info2.size, 0);
+    const data = buf.subarray(0, bytesRead);
+    if (data.subarray(0, 8192).includes(0)) throw new SandboxError("Binary file");
+    return data.toString("utf8");
+  } finally {
+    await fh.close();
+  }
+}
+
+// src/agent/tools.ts
+var MAX_DIFF_CHARS = 6e4;
+var MAX_READ_LINES = 400;
+var MAX_GREP_MATCHES = 100;
+var MAX_DIR_ENTRIES = 200;
+var MAX_WALK_FILE_BYTES = 1e6;
+var FindingCollector = class {
+  findings = [];
+  maxAccepted;
+  // No parameter properties: evals run this file under node's type stripping.
+  constructor(maxAccepted) {
+    this.maxAccepted = maxAccepted;
+  }
+  add(f) {
+    if (this.findings.length >= this.maxAccepted) {
+      throw new ToolError(
+        `Finding limit reached (${this.maxAccepted}). Stop reporting; the most important findings are already recorded. Finish with your summary.`
+      );
+    }
+    this.findings.push(f);
+  }
+};
+var TriageCollector = class {
+  byId = /* @__PURE__ */ new Map();
+  get verdicts() {
+    return [...this.byId.values()];
+  }
+  set(t) {
+    this.byId.set(t.id, t);
+  }
+};
+async function guarded(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof SandboxError) throw new ToolError(err.message);
+    throw err;
+  }
+}
+function withLineNumbers(lines, first) {
+  const width = String(first + lines.length - 1).length;
+  return lines.map((l, i) => `${String(first + i).padStart(Math.max(width, 4))}| ${l}`).join("\n");
+}
+function truncateOutput(text, maxChars) {
+  if (text.length <= maxChars) return text;
+  const cut = text.lastIndexOf("\n", maxChars);
+  const kept = text.slice(0, cut > 0 ? cut : maxChars);
+  const remaining = text.slice(kept.length).split("\n").length - 1;
+  return `${kept}
+[truncated: ${remaining} more lines \u2014 call read_file for the rest]`;
+}
+function execGit(args, cwd) {
+  return new Promise((resolve2, reject) => {
+    execFile(
+      "git",
+      args,
+      { cwd, timeout: 1e4, maxBuffer: 2 * 1024 * 1024, encoding: "utf8" },
+      (err, stdout, stderr) => {
+        if (!err) return resolve2({ code: 0, stdout, stderr });
+        const e = err;
+        if (typeof e.code === "number") return resolve2({ code: e.code, stdout, stderr });
+        if (e.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
+          return resolve2({ code: 0, stdout: String(stdout ?? ""), stderr });
+        }
+        reject(err);
+      }
+    );
+  });
+}
+function expandGlob(glob2) {
+  return braceExpand(glob2.replace(/^\.\//, "").replace(/\/$/, "")).map(
+    (g) => /[*?]/.test(g) ? { pattern: (g.includes("/") ? g : `**/${g}`).replace(/[[\]]/g, "\\$&"), literal: false } : { pattern: g, literal: true }
+  );
+}
+function matchesGlobs(rel, globs) {
+  return globs.some(
+    ({ pattern, literal: literal3 }) => literal3 ? pattern === "." || rel === pattern || rel.startsWith(`${pattern}/`) : minimatch(rel, pattern, { dot: true })
+  );
+}
+async function walkGrep(root, re2, globs) {
+  const out = [];
+  const skip = /* @__PURE__ */ new Set([".git", "node_modules", "dist"]);
+  async function walk3(dir) {
+    if (out.length > MAX_GREP_MATCHES) return;
+    const entries = await readdir3(dir, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const e of entries) {
+      if (out.length > MAX_GREP_MATCHES) return;
+      const abs = path6.join(dir, e.name);
+      const rel = path6.relative(root, abs).split(path6.sep).join("/");
+      if (e.isDirectory()) {
+        if (!skip.has(e.name)) await walk3(abs);
+      } else if (e.isFile()) {
+        if (isBlockedPath(rel) || globs && !matchesGlobs(rel, globs)) continue;
+        let text;
+        try {
+          const info2 = await stat4(abs);
+          if (info2.size > MAX_WALK_FILE_BYTES) continue;
+          text = await readTextFile(abs, MAX_WALK_FILE_BYTES);
+        } catch {
+          continue;
+        }
+        const lines = text.split("\n");
+        for (let i = 0; i < lines.length && out.length <= MAX_GREP_MATCHES; i++) {
+          if (re2.test(lines[i])) out.push(`${rel}:${i + 1}:${lines[i]}`);
+        }
+      }
+    }
+  }
+  await walk3(root);
+  return out;
+}
+function createTools(deps) {
+  const { workspace, diff, collector } = deps;
+  const ruleIds = new Set(deps.ruleIds ?? []);
+  const getDiff = betaZodTool({
+    name: "get_diff",
+    description: "Show the diff under review. Without `path`, lists every changed file with its status and +/- line counts. With `path`, returns that file's hunks with new-file line numbers in a left gutter (removed lines have a blank gutter); only lines with a number can carry a finding. Output is capped at about 60k characters.",
+    inputSchema: external_exports.object({
+      path: external_exports.string().optional().describe("Repo-relative path of a changed file")
+    }),
+    strict: true,
+    run: async ({ path: p }) => {
+      if (!p) {
+        if (diff.files.length === 0) return "No changed files.";
+        return diff.files.map(
+          (f) => `${f.status.padEnd(8)} ${f.path}${f.previousPath ? ` (from ${f.previousPath})` : ""}  +${f.additions} -${f.deletions}${f.binary ? " [binary]" : ""}`
+        ).join("\n");
+      }
+      const file2 = diff.files.find((f) => f.path === p);
+      if (!file2) {
+        throw new ToolError(
+          `"${p}" is not in the diff. Changed files:
+${diff.files.map((f) => f.path).join("\n")}`
+        );
+      }
+      if (file2.binary) return "Binary file; no textual diff.";
+      return truncateOutput(annotateWithLineNumbers(file2), MAX_DIFF_CHARS);
+    }
+  });
+  const readFile2 = betaZodTool({
+    name: "read_file",
+    description: "Read a text file from the checked-out repository (the PR head), with line numbers. Use it to see the context around a change: callers, definitions, types, tests. Returns at most 400 lines per call; use start_line/end_line (1-based, inclusive) to page. Cannot read .git, secrets (.env, keys), binary files or files over 1 MB.",
+    inputSchema: external_exports.object({
+      path: external_exports.string().describe("Repo-relative file path"),
+      start_line: external_exports.number().int().min(1).optional().describe("First line to return (default 1)"),
+      end_line: external_exports.number().int().min(1).optional().describe("Last line to return, inclusive")
+    }),
+    strict: true,
+    run: async ({ path: p, start_line, end_line }) => {
+      const text = await guarded(async () => readTextFile(await resolveInWorkspace(workspace, p)));
+      const all = text.split("\n");
+      if (all[all.length - 1] === "") all.pop();
+      const total = all.length;
+      const start = start_line ?? 1;
+      if (start > total && total > 0)
+        throw new ToolError(`start_line ${start} is beyond the end of the file (${total} lines)`);
+      let end = Math.min(end_line ?? total, total);
+      if (end < start) throw new ToolError("end_line must be >= start_line");
+      let note = "";
+      if (end - start + 1 > MAX_READ_LINES) {
+        end = start + MAX_READ_LINES - 1;
+        note = `
+[clamped to ${MAX_READ_LINES} lines; file has ${total} lines \u2014 call again with start_line=${end + 1} for more]`;
+      }
+      if (total === 0) return "[empty file]";
+      return `${withLineNumbers(all.slice(start - 1, end), start)}${note}
+[lines ${start}-${end} of ${total}]`;
+    }
+  });
+  const grep = betaZodTool({
+    name: "grep",
+    description: "Search the repository with a regular expression (JavaScript/Perl syntax: \\d, \\w, \\b, lookaheads; one line per match as path:line:text). Use it to find callers, definitions and other usages of a symbol touched by the diff. Optional `path_glob` restricts files (e.g. 'src/**/*.ts', '*.{ts,tsx}' at any depth, or a directory). Returns at most 100 matches; binary files and secrets are skipped.",
+    inputSchema: external_exports.object({
+      pattern: external_exports.string().min(1).describe("Regular expression, JavaScript/Perl syntax"),
+      path_glob: external_exports.string().optional().describe("Glob limiting which files are searched")
+    }),
+    strict: true,
+    run: async ({ pattern, path_glob }) => {
+      let re2;
+      try {
+        re2 = new RegExp(pattern);
+      } catch (err) {
+        throw new ToolError(`Invalid regex: ${err.message}`);
+      }
+      if (path_glob && (path_glob.startsWith(":") || path_glob.startsWith("/") || path_glob.includes(".."))) {
+        throw new ToolError("Invalid path_glob; use a relative glob like 'src/**/*.ts'");
+      }
+      const globs = path_glob ? expandGlob(path_glob) : void 0;
+      let lines = null;
+      try {
+        const args = ["grep", "-n", "-I", "-P", "--no-color", "-e", pattern];
+        if (globs) {
+          args.push("--", ...globs.map((g) => `:(${g.literal ? "literal" : "glob"})${g.pattern}`));
+        }
+        const res = await execGit(args, workspace);
+        if (res.code === 0) lines = res.stdout.split("\n").filter(Boolean);
+        else if (res.code === 1) lines = [];
+        else if (!/not a git repository|Perl-compatible/i.test(res.stderr)) {
+          throw new ToolError(
+            `grep failed: ${res.stderr.trim().slice(0, 300) || `exit ${res.code}`}`
+          );
+        }
+      } catch (err) {
+        if (err instanceof ToolError) throw err;
+        if (err.killed)
+          throw new ToolError("grep timed out; use a narrower pattern or path_glob");
+      }
+      if (lines === null) lines = await walkGrep(workspace, re2, globs);
+      lines = lines.filter((l) => !isBlockedPath(l.split(":", 1)[0] ?? ""));
+      if (lines.length === 0) return "No matches.";
+      const shown = lines.slice(0, MAX_GREP_MATCHES).map((l) => l.length > 300 ? `${l.slice(0, 300)}\u2026` : l);
+      const more = lines.length > MAX_GREP_MATCHES ? `
+[truncated: showing first ${MAX_GREP_MATCHES} matches; narrow the pattern or path_glob]` : "";
+      return shown.join("\n") + more;
+    }
+  });
+  const listDir = betaZodTool({
+    name: "list_dir",
+    description: "List the entries of a directory in the repository (directories end with '/'). Without `path` lists the repository root. Returns at most 200 entries, sorted; .git is hidden.",
+    inputSchema: external_exports.object({
+      path: external_exports.string().optional().describe("Repo-relative directory path (default: root)")
+    }),
+    strict: true,
+    run: async ({ path: p }) => {
+      const abs = await guarded(() => resolveInWorkspace(workspace, p && p !== "" ? p : "."));
+      let entries;
+      try {
+        entries = await readdir3(abs, { withFileTypes: true });
+      } catch {
+        throw new ToolError(`Cannot list "${p ?? "."}": not a directory`);
+      }
+      const names = entries.filter((e) => e.name !== ".git").map((e) => e.isDirectory() ? `${e.name}/` : e.name).sort();
+      const shown = names.slice(0, MAX_DIR_ENTRIES);
+      if (shown.length === 0) return "[empty directory]";
+      return shown.join("\n") + (names.length > shown.length ? `
+[truncated: ${names.length - shown.length} more entries]` : "");
+    }
+  });
+  const reportFinding = betaZodTool({
+    name: "report_finding",
+    description: "Record one defect found in the diff. Call once per distinct problem, after you verified it with read_file/grep. `path` must be a changed file and `line` a line of the current diff (added or context line, as shown by get_diff); other lines are rejected. Requires a concrete failure_scenario. Use `suggestion` only for an exact drop-in replacement of that line. Set `rule_id` only for violations of a listed repository rule.",
+    inputSchema: FindingSchema,
+    strict: true,
+    run: async (finding) => {
+      const file2 = diff.files.find((f) => f.path === finding.path);
+      if (!file2) {
+        throw new ToolError(
+          `"${finding.path}" is not a changed file in this diff. Changed files:
+${diff.files.map((f) => f.path).join("\n")}`
+        );
+      }
+      if (!file2.commentableLines.has(finding.line)) {
+        const nearest = [...file2.commentableLines].sort((a, b) => Math.abs(a - finding.line) - Math.abs(b - finding.line) || a - b).slice(0, 5);
+        throw new ToolError(
+          `Line ${finding.line} of ${finding.path} is not part of the current diff. You can only comment on lines of the diff. Nearest valid lines: ${nearest.join(", ") || "none"}. Call report_finding again with one of these.`
+        );
+      }
+      if (finding.rule_id !== void 0 && !ruleIds.has(finding.rule_id)) {
+        throw new ToolError(
+          ruleIds.size === 0 ? "This repository defines no rules; omit rule_id." : `Unknown rule_id "${finding.rule_id}". Valid IDs: ${[...ruleIds].join(", ")}. Omit rule_id for defects outside these rules.`
+        );
+      }
+      collector.add(finding);
+      return `Recorded finding #${collector.findings.length}`;
+    }
+  });
+  const tools = [getDiff, readFile2, grep, listDir, reportFinding];
+  const toolFindings = new Map((deps.toolFindings ?? []).map((f) => [f.id, f]));
+  const triage = deps.triage;
+  if (toolFindings.size > 0 && triage) {
+    tools.push(
+      betaZodTool({
+        name: "classify_tool_finding",
+        description: "Record your verdict on one finding from a deterministic tool listed in the user message. Read the code at its location and at every related location first. Use confirmed only for a real problem you traced in the code, false_positive when the tool matched something that is not a problem (for example code that looks alike but has different responsibilities), uncertain when the code does not settle it, accepted when the code or docs show the choice is deliberate and justified. Call it once per listed finding; calling again for the same id replaces the verdict.",
+        inputSchema: TriageSchema,
+        strict: true,
+        run: async (t) => {
+          if (!toolFindings.has(t.id)) {
+            throw new ToolError(
+              `Unknown tool finding id "${t.id}". Valid ids: ${[...toolFindings.keys()].join(", ")}`
+            );
+          }
+          triage.set(t);
+          const left = [...toolFindings.keys()].filter(
+            (id) => !triage.verdicts.some((v) => v.id === id)
+          );
+          return left.length === 0 ? "Recorded. Every tool finding has a verdict." : `Recorded. ${left.length} tool finding(s) still without a verdict: ${left.join(", ")}`;
+        }
+      })
+    );
+  }
+  return tools.map(
+    (tool) => "input_schema" in tool ? {
+      ...tool,
+      input_schema: transformJSONSchema(tool.input_schema)
+    } : tool
+  );
+}
+
+// src/agent/run.ts
+var FALLBACK_MODELS = /* @__PURE__ */ new Set([
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-opus-5",
+  "claude-fable-5-2",
+  "claude-fable-5-1"
+]);
+function deriveStatus(stopReason) {
+  switch (stopReason) {
+    case "end_turn":
+    case "stop_sequence":
+      return "complete";
+    case "refusal":
+      return "refusal";
+    case "max_tokens":
+      return "max_tokens";
+    case "tool_use":
+    case "pause_turn":
+      return "max_turns";
+    case "model_context_window_exceeded":
+      return "context_window";
+    default:
+      return "interrupted";
+  }
+}
+function emptyUsage() {
+  return { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, requests: 0 };
+}
+function addUsage(totals, usage) {
+  const u = usage ?? {};
+  return {
+    inputTokens: totals.inputTokens + (u.input_tokens ?? 0),
+    outputTokens: totals.outputTokens + (u.output_tokens ?? 0),
+    cacheReadTokens: totals.cacheReadTokens + (u.cache_read_input_tokens ?? 0),
+    cacheWriteTokens: totals.cacheWriteTokens + (u.cache_creation_input_tokens ?? 0),
+    requests: totals.requests + 1
+  };
+}
+function buildRequestParams(cfg, userMessage) {
+  const base = {
+    model: cfg.model,
+    max_tokens: 16e3,
+    // per request; fits the non-streaming limit with room for thinking
+    output_config: { effort: cfg.effort },
+    cache_control: { type: "ephemeral" },
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: userMessage }],
+    max_iterations: cfg.max_turns,
+    // The runner would otherwise use a message thread, where the API may skip `fallbacks`.
+    thread: false
+  };
+  if (FALLBACK_MODELS.has(cfg.model)) {
+    return {
+      ...base,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default"
+    };
+  }
+  return base;
+}
+async function runReview(input2) {
+  const { ctx, cfg, workspace, apiKey, repoInstructions, signal } = input2;
+  const log = input2.log ?? (() => {
+  });
+  const started = Date.now();
+  let usage = emptyUsage();
+  let costUsd = 0;
+  let costKnown = true;
+  const triage = new TriageCollector();
+  const finish = (status, summary2, findings) => ({
+    findings,
+    summary: summary2,
+    status,
+    usage,
+    estimatedCostUsd: costUsd,
+    costKnown,
+    durationMs: Date.now() - started,
+    model: cfg.model,
+    triage: triage.verdicts
+  });
+  if (ctx.diff.files.length === 0) return finish("complete", "", []);
+  const collector = new FindingCollector(cfg.max_findings * 3);
+  const rules = [...enabledRules(cfg).values()];
+  const tools = createTools({
+    workspace,
+    diff: ctx.diff,
+    collector,
+    ruleIds: rules.map((r) => r.id),
+    toolFindings: ctx.toolFindings,
+    triage
+  });
+  const userMessage = buildUserMessage({
+    pr: ctx.pr,
+    diff: ctx.diff,
+    incremental: ctx.incremental,
+    lastReviewedSha: ctx.lastReviewedSha,
+    language: cfg.language,
+    repoInstructions,
+    skippedFiles: ctx.skippedFiles,
+    rules,
+    toolFindings: ctx.toolFindings
+  });
+  try {
+    const client = input2.client ?? new Anthropic({ apiKey, maxRetries: 3, timeout: 10 * 60 * 1e3 });
+    const runner = client.beta.messages.toolRunner(
+      { ...buildRequestParams(cfg, userMessage), tools },
+      signal ? { signal } : void 0
+    );
+    let last;
+    for await (const message of runner) {
+      last = message;
+      if (!last) continue;
+      usage = addUsage(usage, last.usage);
+      const cost = estimateCostUsd(last.model ?? cfg.model, addUsage(emptyUsage(), last.usage));
+      costUsd += cost.usd;
+      costKnown &&= cost.exact;
+      const u = last.usage;
+      log(
+        `request #${usage.requests}: stop_reason=${last.stop_reason} in=${u?.input_tokens ?? 0} out=${u?.output_tokens ?? 0} cache_read=${u?.cache_read_input_tokens ?? 0} findings=${collector.findings.length}`
+      );
+    }
+    const summary2 = last ? last.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim() : "";
+    return finish(deriveStatus(last?.stop_reason), summary2, collector.findings);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    log(`agent error: ${message}`);
+    return finish(
+      "error",
+      apiKey ? message.split(apiKey).join("[redacted]") : message,
+      collector.findings
+    );
+  }
+}
+
+// src/config.ts
+var import_yaml = __toESM(require_dist2(), 1);
+function parseConfig(yamlText, overrides) {
+  let raw = {};
+  if (yamlText !== null && yamlText.trim() !== "") {
+    try {
+      raw = (0, import_yaml.parse)(yamlText) ?? {};
+    } catch (err) {
+      throw new Error(`Invalid .review-agent.yml: ${err.message}`);
+    }
+    if (typeof raw !== "object" || Array.isArray(raw)) {
+      throw new Error("Invalid .review-agent.yml: top level must be a mapping");
+    }
+  }
+  const merged = { ...raw };
+  if (overrides.model) merged.model = overrides.model;
+  if (overrides.effort) merged.effort = overrides.effort;
+  if (overrides.max_findings !== void 0 && !Number.isNaN(overrides.max_findings)) {
+    merged.max_findings = overrides.max_findings;
+  }
+  const parsed = ConfigSchema.safeParse(merged);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.length ? i.path.join(".") : "(root)"}: ${i.message}`).join("; ");
+    throw new Error(`Invalid .review-agent.yml: ${issues}`);
+  }
+  return parsed.data;
+}
+
+// src/exceptions.ts
+var MIN_REASON = 10;
+var MAX_BLOCK = 5;
+var DIRECTIVE_RE = /reviewee-ignore\s+([A-Za-z0-9][A-Za-z0-9-]*)(?:\s+--\s*(.*))?/;
+var COMMENT_ONLY_RE = /^\s*(?:\/\/|#|--|;|\/\*|\*|<!--)/;
+function cleanComment(text) {
+  return text.replace(/^\s*(?:\/\/+|#+|--|;+|\/\*+|\*+|<!--)\s?/, "").replace(/\s*(?:\*\/|-->)\s*$/, "").trim();
+}
+function cleanReason(text) {
+  return text.replace(/\s*(?:\*\/|-->)\s*$/, "").replace(/\s+/g, " ").trim();
+}
+function directivesFor(lines, line) {
+  const out = [];
+  const own2 = lines[line - 1];
+  const sameLine = own2 === void 0 ? null : DIRECTIVE_RE.exec(own2);
+  if (sameLine?.[1]) {
+    out.push({ target: sameLine[1], reason: cleanReason(sameLine[2] ?? ""), line });
+  }
+  let first = line;
+  while (first - 1 >= 1 && line - (first - 1) <= MAX_BLOCK && COMMENT_ONLY_RE.test(lines[first - 2] ?? "")) {
+    first--;
+  }
+  for (let n = first; n < line; n++) {
+    const m = DIRECTIVE_RE.exec(lines[n - 1] ?? "");
+    if (!m?.[1]) continue;
+    const parts = [m[2] ?? ""];
+    for (let k = n + 1; k < line && !DIRECTIVE_RE.test(lines[k - 1] ?? ""); k++) {
+      parts.push(cleanComment(lines[k - 1] ?? ""));
+    }
+    out.push({ target: m[1], reason: cleanReason(parts.join(" ")), line: n });
+  }
+  return out;
+}
+function applyExceptions(findings, cfg, diff, sources) {
+  const rules = enabledRules(cfg);
+  const files = new Map(diff.files.map((f) => [f.path, f]));
+  const result = { kept: [], suppressed: [], rejected: [] };
+  for (const finding of findings) {
+    const lines = sources.get(finding.path);
+    const target = finding.rule_id ?? finding.category;
+    const directive = lines ? directivesFor(lines, finding.line).find((d) => d.target === target) : void 0;
+    if (!directive) {
+      result.kept.push(finding);
+      continue;
+    }
+    const isProtected = finding.rule_id ? !!rules.get(finding.rule_id)?.protected : PROTECTED_CATEGORIES.has(finding.category);
+    if (isProtected || directive.reason.length < MIN_REASON) {
+      result.kept.push(finding);
+      result.rejected.push({
+        finding,
+        directiveLine: directive.line,
+        problem: isProtected ? "protected" : "missing_reason"
+      });
+      continue;
+    }
+    result.suppressed.push({
+      finding,
+      reason: directive.reason,
+      directiveLine: directive.line,
+      addedInPr: !!files.get(finding.path)?.addedLines.has(directive.line)
+    });
+  }
+  return result;
+}
+
 // src/filter.ts
 var BINARY_EXTS = [
   "png",
@@ -91557,6 +91607,7 @@ var BINARY_EXTS = [
   "jar",
   "pdf"
 ];
+var TOO_LARGE = "diff too large";
 var DEFAULT_IGNORE = [
   "package-lock.json",
   "yarn.lock",
@@ -91629,9 +91680,51 @@ function filterDiff(diff, cfg) {
     }
   }
   for (const f of ranked) {
-    if (!keep.has(f)) skipped.push({ path: f.path, reason: "diff too large" });
+    if (!keep.has(f)) skipped.push({ path: f.path, reason: TOO_LARGE });
   }
   return { diff: { files: kept.filter((f) => keep.has(f)) }, skipped };
+}
+
+// src/gate.ts
+function revive(f) {
+  const isRule = RULE_ID_RE.test(f.target);
+  return {
+    path: f.path,
+    line: f.line,
+    severity: f.severity,
+    category: CATEGORIES.find((c) => c === f.target) ?? "bug",
+    title: f.title ?? f.target,
+    failure_scenario: "",
+    // Only confirmed rule violations are gated in the first place.
+    confidence: "confirmed",
+    ...isRule ? { rule_id: f.target } : {}
+  };
+}
+var toStored = (f) => ({
+  path: f.path,
+  line: f.line,
+  target: f.rule_id ?? f.category,
+  severity: f.severity,
+  title: f.title
+});
+async function findOpenGate(args) {
+  const { bot, cfg, touched } = args;
+  const commented = [];
+  for (const c of bot.existingComments) {
+    if (!c.meta?.gated || c.resolved || c.line === null) continue;
+    const finding = revive({ ...c.meta, path: c.path, line: c.line, title: c.title });
+    if (isGated(finding, cfg)) commented.push({ finding, commentId: c.id, url: c.url });
+  }
+  const sources = await args.readSources(commented.map((o) => o.finding.path));
+  const { kept } = applyExceptions(
+    commented.map((o) => o.finding),
+    cfg,
+    { files: [] },
+    sources
+  );
+  const stillOpen = new Set(kept);
+  const stored = (bot.state?.openGate ?? []).filter((s) => touched !== "all" && !touched.has(s.path)).map((s) => ({ finding: revive(s) })).filter((o) => isGated(o.finding, cfg));
+  return [...commented.filter((o) => stillOpen.has(o.finding)), ...stored];
 }
 
 // src/github/context.ts
@@ -91661,6 +91754,45 @@ async function fetchRepoFileAtRef(octokit, owner, repo, path8, ref) {
     throw err;
   }
 }
+function parseState(body) {
+  const raw = STATE_RE.exec(body)?.[1];
+  if (!raw) return void 0;
+  try {
+    const s = JSON.parse(decodeURIComponent(raw));
+    return { pending: s.pending ?? [], openGate: s.openGate ?? [] };
+  } catch {
+    return void 0;
+  }
+}
+function commentTitle(body) {
+  return /^\*\*\[.+?\*\* (.+)$/m.exec(body)?.[1];
+}
+async function fetchResolvedThreads(octokit, pr) {
+  const resolved = /* @__PURE__ */ new Set();
+  let after = null;
+  do {
+    const page = await octokit.graphql(
+      `query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+        repository(owner: $owner, name: $repo) {
+          pullRequest(number: $number) {
+            reviewThreads(first: 100, after: $after) {
+              pageInfo { hasNextPage endCursor }
+              nodes { isResolved comments(first: 1) { nodes { databaseId } } }
+            }
+          }
+        }
+      }`,
+      { owner: pr.owner, repo: pr.repo, number: pr.number, after }
+    );
+    const threads = page.repository.pullRequest.reviewThreads;
+    for (const t of threads.nodes) {
+      const id = t.comments.nodes[0]?.databaseId;
+      if (t.isResolved && id !== void 0) resolved.add(id);
+    }
+    after = threads.pageInfo.hasNextPage ? threads.pageInfo.endCursor : null;
+  } while (after);
+  return resolved;
+}
 async function fetchBotState(octokit, pr, botLogins = ["github-actions[bot]"]) {
   const base = { owner: pr.owner, repo: pr.repo, pull_number: pr.number, per_page: 100 };
   const [comments, reviews] = await Promise.all([
@@ -91671,12 +91803,35 @@ async function fetchBotState(octokit, pr, botLogins = ["github-actions[bot]"]) {
   const existingComments = [];
   for (const c of comments) {
     if (!trusted(c.user?.login)) continue;
-    const fp = FINGERPRINT_RE.exec(c.body ?? "")?.[1];
-    if (fp)
-      existingComments.push({ id: c.id, path: c.path, line: c.line ?? null, fingerprint: fp });
+    const body = c.body ?? "";
+    const fp = FINGERPRINT_RE.exec(body)?.[1];
+    if (!fp) continue;
+    const comment = {
+      id: c.id,
+      path: c.path,
+      line: c.line ?? null,
+      fingerprint: fp
+    };
+    const m = META_RE.exec(body);
+    if (m?.[1]) {
+      comment.meta = { target: m[1], severity: m[2], gated: m[3] === "gate" };
+      comment.title = commentTitle(body);
+      comment.url = c.html_url;
+    }
+    existingComments.push(comment);
+  }
+  let threadsError;
+  if (existingComments.length > 0) {
+    try {
+      const resolved = await fetchResolvedThreads(octokit, pr);
+      for (const c of existingComments) if (resolved.has(c.id)) c.resolved = true;
+    } catch (err) {
+      threadsError = err instanceof Error ? err.message : String(err);
+    }
   }
   let lastReviewedSha = null;
   let latest = "";
+  let lastReview;
   for (const r of reviews) {
     if (!trusted(r.user?.login)) continue;
     const sha = SHA_RE.exec(r.body ?? "")?.[1];
@@ -91684,10 +91839,13 @@ async function fetchBotState(octokit, pr, botLogins = ["github-actions[bot]"]) {
     if (sha && at >= latest) {
       latest = at;
       lastReviewedSha = sha;
+      lastReview = { id: r.id, body: r.body ?? "" };
     }
   }
-  return { existingComments, lastReviewedSha };
+  const state = lastReview ? parseState(lastReview.body) : void 0;
+  return { existingComments, lastReviewedSha, state, lastReview, threadsError };
 }
+var statusOf = (err) => err.status;
 async function fetchDiff(octokit, pr, lastReviewedSha) {
   if (lastReviewedSha === pr.headSha) return { text: "", incremental: true };
   if (lastReviewedSha) {
@@ -91703,16 +91861,59 @@ async function fetchDiff(octokit, pr, lastReviewedSha) {
         return { text: res.data, incremental: true };
       }
     } catch (err) {
-      if (err.status !== 404) throw err;
+      if (statusOf(err) !== 404 && statusOf(err) !== 406) throw err;
     }
   }
-  const { data } = await octokit.rest.pulls.get({
+  try {
+    const { data } = await octokit.rest.pulls.get({
+      owner: pr.owner,
+      repo: pr.repo,
+      pull_number: pr.number,
+      mediaType: { format: "diff" }
+    });
+    return { text: data, incremental: false };
+  } catch (err) {
+    if (statusOf(err) !== 406) throw err;
+    return { ...await diffFromFiles(octokit, pr), incremental: false };
+  }
+}
+function quotePath(p) {
+  if (!/["\\\n\t\r]/.test(p)) return p;
+  const escaped = p.replace(/[\\"]/g, "\\$&").replaceAll("\n", "\\n").replaceAll("	", "\\t").replaceAll("\r", "\\r");
+  return `"${escaped}"`;
+}
+async function diffFromFiles(octokit, pr) {
+  const files = await octokit.paginate(octokit.rest.pulls.listFiles, {
     owner: pr.owner,
     repo: pr.repo,
     pull_number: pr.number,
-    mediaType: { format: "diff" }
+    per_page: 100
   });
-  return { text: data, incremental: false };
+  const out = [];
+  const unavailable = [];
+  for (const f of files) {
+    const noContentChange = f.status === "removed" || f.status === "renamed" && f.changes === 0;
+    if (f.patch === void 0 && !noContentChange) {
+      unavailable.push(f.filename);
+      continue;
+    }
+    const from = f.previous_filename ?? f.filename;
+    const a = quotePath(`a/${from}`);
+    const b = quotePath(`b/${f.filename}`);
+    out.push(`diff --git ${a} ${b}`);
+    if (f.status === "added") out.push("new file mode 100644");
+    if (f.status === "removed") out.push("deleted file mode 100644");
+    if (f.status === "renamed") {
+      out.push(`rename from ${quotePath(from)}`, `rename to ${quotePath(f.filename)}`);
+    }
+    if (f.patch !== void 0) {
+      out.push(`--- ${f.status === "added" ? "/dev/null" : a}`);
+      out.push(`+++ ${f.status === "removed" ? "/dev/null" : b}`);
+      out.push(f.patch);
+    }
+  }
+  return { text: out.length ? `${out.join("\n")}
+` : "", unavailable };
 }
 async function compareStatus(octokit, pr, last) {
   const { data } = await octokit.rest.repos.compareCommitsWithBasehead({
@@ -91746,17 +91947,26 @@ var messages = {
     suggestion: "Sugest\xE3o",
     title: "Claude Review",
     noIssues: (n) => `Nenhum problema encontrado em ${n} ${plural2(n, "arquivo", "arquivos")}.`,
+    noNewIssues: (n) => `Nenhum problema novo em ${n} ${plural2(n, "arquivo", "arquivos")}.`,
+    repeated: (n) => `${n} ${plural2(n, "achado j\xE1 tinha sido comentado", "achados j\xE1 tinham sido comentados")} neste PR.`,
+    overLimit: (n) => `${n} ${plural2(n, "achado ficou", "achados ficaram")} de fora pelo limite de max_findings.`,
+    openHeading: (n) => `${n} ${plural2(n, "achado anterior ainda conta", "achados anteriores ainda contam")} para o gate`,
+    openHint: "Para fechar: corrija a linha comentada, resolva a conversa ou justifique com `reviewee-ignore`.",
+    tooLarge: (n) => `${n} ${plural2(n, "arquivo n\xE3o coube", "arquivos n\xE3o couberam")} em max_diff_lines e ainda n\xE3o ${plural2(n, "foi revisado", "foram revisados")}. A pr\xF3xima execu\xE7\xE3o continua por ${plural2(n, "ele", "eles")}.`,
+    truncated: "Resumo cortado pelo limite de tamanho do GitHub.",
     foundCount: (n) => `${n} ${plural2(n, "problema encontrado", "problemas encontrados")}`,
-    outsideDiffHeading: "Achados fora das linhas do diff",
+    outsideDiffHeading: "Achados sem coment\xE1rio na linha",
     skippedHeading: (n) => `${n} ${plural2(n, "arquivo ignorado", "arquivos ignorados")}`,
     partialWarning: {
       max_turns: "A revis\xE3o foi interrompida ao atingir o limite de turnos e pode estar incompleta.",
       max_tokens: "A revis\xE3o foi interrompida ao atingir o limite de tokens e pode estar incompleta.",
+      context_window: "A revis\xE3o encheu a janela de contexto do modelo e pode estar incompleta.",
+      interrupted: "A revis\xE3o parou antes do fim e pode estar incompleta.",
       refusal: "O modelo recusou continuar a revis\xE3o, ent\xE3o o resultado \xE9 parcial.",
       error: "Ocorreu um erro durante a revis\xE3o, ent\xE3o o resultado \xE9 parcial."
     },
     incrementalNote: (sha) => `Revisei apenas as mudan\xE7as desde ${sha}.`,
-    footer: (model, req, cost, s) => `${model} \xB7 ${req} ${plural2(req, "requisi\xE7\xE3o", "requisi\xE7\xF5es")} \xB7 ${usd(cost)} \xB7 ${Math.round(s)}s`,
+    footer: (model, req, cost, s) => `${model} \xB7 ${req} ${plural2(req, "requisi\xE7\xE3o", "requisi\xE7\xF5es")} \xB7 ${cost === null ? "custo desconhecido" : usd(cost)} \xB7 ${Math.round(s)}s`,
     exceptionsHeading: (n) => `${n} ${plural2(n, "achado suprimido", "achados suprimidos")} por exce\xE7\xE3o`,
     exceptionAddedInPr: "exce\xE7\xE3o adicionada neste PR",
     rejectedExceptionsHeading: "Exce\xE7\xF5es n\xE3o aplicadas",
@@ -91796,17 +92006,26 @@ var messages = {
     suggestion: "Suggestion",
     title: "Claude Review",
     noIssues: (n) => `No issues found in ${n} ${plural2(n, "file", "files")}.`,
+    noNewIssues: (n) => `No new issues in ${n} ${plural2(n, "file", "files")}.`,
+    repeated: (n) => `${n} ${plural2(n, "finding was", "findings were")} already commented on this PR.`,
+    overLimit: (n) => `${n} ${plural2(n, "finding was", "findings were")} left out by the max_findings limit.`,
+    openHeading: (n) => `${n} earlier ${plural2(n, "finding still counts", "findings still count")} for the gate`,
+    openHint: "To close one: fix the commented line, resolve the conversation, or justify it with `reviewee-ignore`.",
+    tooLarge: (n) => `${n} ${plural2(n, "file", "files")} did not fit in max_diff_lines and ${plural2(n, "is", "are")} still unreviewed. The next run picks ${plural2(n, "it", "them")} up.`,
+    truncated: "Summary cut at GitHub's size limit.",
     foundCount: (n) => `${n} ${plural2(n, "issue found", "issues found")}`,
-    outsideDiffHeading: "Findings outside the diff lines",
+    outsideDiffHeading: "Findings without an inline comment",
     skippedHeading: (n) => `${n} ${plural2(n, "file skipped", "files skipped")}`,
     partialWarning: {
       max_turns: "The review stopped at the turn limit and may be incomplete.",
       max_tokens: "The review stopped at the token limit and may be incomplete.",
+      context_window: "The review filled the model's context window and may be incomplete.",
+      interrupted: "The review stopped before the end and may be incomplete.",
       refusal: "The model declined to continue the review, so the result is partial.",
       error: "An error occurred during the review, so the result is partial."
     },
     incrementalNote: (sha) => `Reviewed only the changes since ${sha}.`,
-    footer: (model, req, cost, s) => `${model} \xB7 ${req} ${plural2(req, "request", "requests")} \xB7 ${usd(cost)} \xB7 ${Math.round(s)}s`,
+    footer: (model, req, cost, s) => `${model} \xB7 ${req} ${plural2(req, "request", "requests")} \xB7 ${cost === null ? "unknown cost" : usd(cost)} \xB7 ${Math.round(s)}s`,
     exceptionsHeading: (n) => `${n} ${plural2(n, "finding", "findings")} suppressed by exception`,
     exceptionAddedInPr: "exception added in this PR",
     rejectedExceptionsHeading: "Exceptions not applied",
@@ -91866,6 +92085,9 @@ function buildTriage(args) {
 }
 
 // src/github/publish.ts
+var MAX_BODY = 65e3;
+var MAX_STATE = 2e4;
+var MAX_SKIPPED_LISTED = 50;
 function stripMarkers(text) {
   return text.replaceAll(new RegExp(`<!--\\s*${MARKER_PREFIX}`, "g"), "<!-- _");
 }
@@ -91884,7 +92106,7 @@ function label(f, lang) {
 function shortLabel(f, lang) {
   return f.rule_id ? label(f, lang) : `[${messages[lang].severity[f.severity]}]`;
 }
-function formatInlineComment(f, lang) {
+function formatInlineComment(f, lang, gated = false) {
   const m = messages[lang];
   const likely = f.confidence === "likely" ? ` \xB7 ${m.likely}` : "";
   const parts = [
@@ -91898,7 +92120,10 @@ function formatInlineComment(f, lang) {
 ${stripMarkers(f.suggestion)}
 ${fence}`);
   }
-  parts.push(fingerprintMarker(fingerprint(f)));
+  parts.push(
+    `${metaMarker({ target: f.rule_id ?? f.category, severity: f.severity, gated })}
+${fingerprintMarker(fingerprint(f))}`
+  );
   return parts.join("\n\n");
 }
 var locText = (l) => l.startLine ? `${l.path}:${l.startLine}${l.endLine && l.endLine !== l.startLine ? `-${l.endLine}` : ""}` : l.path;
@@ -91960,18 +92185,49 @@ ${errs.join("\n")}
   }
   return out.join("\n\n");
 }
+function fitState(state) {
+  let pending = state.pending;
+  let marker = stateMarker(state);
+  while (marker.length > MAX_STATE && pending.length > 0) {
+    pending = pending.slice(0, Math.floor(pending.length * 0.8));
+    marker = stateMarker({ ...state, pending });
+  }
+  return marker;
+}
+function reviewMarkers(sha, state) {
+  const hasState = state.pending.length + state.openGate.length > 0;
+  return [...hasState ? [fitState(state)] : [], shaMarker(sha)].join("\n");
+}
+var EMPTY_STATE = { pending: [], openGate: [] };
 function formatSummary(args) {
   const { result, ctx, inline, summaryOnly, reviewedFiles, lang, exceptions, triage } = args;
+  const { openGate = [], repeated = 0, overLimit = 0, state = EMPTY_STATE } = args;
   const m = messages[lang];
   const all = [...inline, ...summaryOnly];
   const out = [`## ${m.title}`];
   if (result.status !== "complete") out.push(`> \u26A0\uFE0F ${m.partialWarning[result.status]}`);
   if (result.summary.trim()) out.push(sanitize(result.summary.trim()));
   if (all.length === 0) {
-    out.push(m.noIssues(reviewedFiles));
+    const known = openGate.length + repeated > 0;
+    out.push(known ? m.noNewIssues(reviewedFiles) : m.noIssues(reviewedFiles));
   } else {
     const counts = SEVERITIES.map((s) => [s, all.filter((f) => f.severity === s).length]).filter(([, n]) => n > 0).map(([s, n]) => `${n} ${m.severity[s]}`);
     out.push(`**${m.foundCount(all.length)}** (${counts.join(", ")})`);
+  }
+  if (repeated > 0) out.push(m.repeated(repeated));
+  if (overLimit > 0) out.push(m.overLimit(overLimit));
+  const tooLarge = ctx.skippedFiles.filter((s) => s.reason === TOO_LARGE).length;
+  if (tooLarge > 0) out.push(`> \u26A0\uFE0F ${m.tooLarge(tooLarge)}`);
+  if (openGate.length > 0) {
+    const items = openGate.map(({ finding: f, url: url2 }) => {
+      const where = `\`${f.path}:${f.line}\``;
+      return `- ${url2 ? `[${where}](${url2})` : where} \u2014 ${label(f, lang)} ${sanitize(f.title)}`;
+    });
+    out.push(`### ${m.openHeading(openGate.length)}
+
+${items.join("\n")}
+
+${m.openHint}`);
   }
   if (summaryOnly.length > 0) {
     const items = summaryOnly.map(
@@ -92010,7 +92266,8 @@ ${items.join("\n")}
     out.push(`_${m.incrementalNote(ctx.lastReviewedSha.slice(0, 7))}_`);
   }
   if (ctx.skippedFiles.length > 0) {
-    const items = ctx.skippedFiles.map((s) => `- \`${s.path}\` \u2014 ${s.reason}`);
+    const items = ctx.skippedFiles.slice(0, MAX_SKIPPED_LISTED).map((s) => `- \`${s.path}\` \u2014 ${s.reason}`);
+    if (ctx.skippedFiles.length > items.length) items.push("- \u2026");
     out.push(
       `<details>
 <summary>${m.skippedHeading(ctx.skippedFiles.length)}</summary>
@@ -92021,16 +92278,43 @@ ${items.join("\n")}
     );
   }
   out.push(
-    `<sub>${m.footer(result.model, result.usage.requests, result.estimatedCostUsd, result.durationMs / 1e3)}</sub>`
+    `<sub>${m.footer(result.model, result.usage.requests, result.costKnown === false ? null : result.estimatedCostUsd, result.durationMs / 1e3)}</sub>`
   );
-  out.push(shaMarker(ctx.pr.headSha));
-  return out.join("\n\n");
+  const markers = result.status === "complete" ? reviewMarkers(ctx.pr.headSha, state) : "";
+  let text = out.join("\n\n");
+  const room = MAX_BODY - markers.length;
+  if (text.length > room) text = `${text.slice(0, room - 200)}\u2026
+
+_${m.truncated}_`;
+  return markers ? `${text}
+
+${markers}` : text;
+}
+async function advanceLastReview(octokit, ctx, last, state) {
+  const text = last.body.replace(STATE_RE, "").replace(SHA_RE, "").trimEnd();
+  await octokit.rest.pulls.updateReview({
+    owner: ctx.pr.owner,
+    repo: ctx.pr.repo,
+    pull_number: ctx.pr.number,
+    review_id: last.id,
+    body: `${text}
+
+${reviewMarkers(ctx.pr.headSha, state)}`
+  });
 }
 async function publishReview(octokit, args) {
   const { ctx, inline, summaryOnly, result, cfg, reviewedFiles, exceptions, triage } = args;
+  const { openGate, repeated, overLimit, state = EMPTY_STATE, lastReview } = args;
   const lang = cfg.language;
   const triageWorthShowing = (triage?.rows ?? []).some((r) => r.verdict !== "false_positive");
-  if (inline.length + summaryOnly.length === 0 && !triageWorthShowing && result.status === "complete" && cfg.quiet_when_clean) {
+  if (inline.length + summaryOnly.length === 0 && !triageWorthShowing && result.status === "complete" && state.pending.length === 0 && cfg.quiet_when_clean) {
+    if (lastReview) {
+      try {
+        await advanceLastReview(octokit, ctx, lastReview, state);
+      } catch (err) {
+        args.log?.(`Could not update the last review: ${err.message}`);
+      }
+    }
     return { url: null, postedInline: 0 };
   }
   const base = {
@@ -92048,14 +92332,18 @@ async function publishReview(octokit, args) {
     reviewedFiles,
     lang,
     exceptions,
-    triage
+    triage,
+    openGate,
+    repeated,
+    overLimit,
+    state
   });
   const comments = [
     ...inline.map((f) => ({
       path: f.path,
       line: f.line,
       side: "RIGHT",
-      body: formatInlineComment(f, lang)
+      body: formatInlineComment(f, lang, isGated(f, cfg))
     })),
     ...(triage?.inline ?? []).map(({ row, line }) => ({
       path: row.finding.location.path,
@@ -92078,7 +92366,15 @@ async function publishReview(octokit, args) {
       lang,
       exceptions,
       // Confirmed tool findings are already listed in the triage section.
-      triage: triage ? { ...triage, inline: [] } : void 0
+      triage: triage ? { ...triage, inline: [] } : void 0,
+      openGate,
+      repeated,
+      overLimit,
+      // Without inline comments, the gated ones must be tracked in the summary.
+      state: {
+        ...state,
+        openGate: [...state.openGate, ...inline.filter((f) => isGated(f, cfg)).map(toStored)]
+      }
     });
     const { data } = await octokit.rest.pulls.createReview({ ...base, body: fallbackBody });
     return { url: data.html_url, postedInline: 0 };
@@ -92087,14 +92383,17 @@ async function publishReview(octokit, args) {
 
 // src/tool-reports.ts
 import { createHash as createHash3 } from "node:crypto";
-import { glob as fsGlob2, readFile as readFile2 } from "node:fs/promises";
+import { glob as fsGlob2 } from "node:fs/promises";
 import path7 from "node:path";
 var MAX_TEXT = 1e3;
+var MAX_NAME = 120;
 var MAX_RELATED = 10;
+var MAX_REPORT_BYTES = 2e7;
 var isObj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var str = (v) => typeof v === "string" ? v : void 0;
 var int2 = (v) => typeof v === "number" && Number.isInteger(v) && v > 0 ? v : void 0;
-var cap = (s) => s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}\u2026` : s;
+var cap = (s, max = MAX_TEXT) => s.length > max ? `${s.slice(0, max)}\u2026` : s;
+var name = (s) => cap(s.replace(/[\s\p{Cc}]+/gu, " ").trim(), MAX_NAME);
 function safeRelPath(raw, workspace) {
   if (!raw) return void 0;
   let p = raw.replace(/^file:\/\//, "").replaceAll("\\", "/");
@@ -92105,11 +92404,15 @@ function safeRelPath(raw, workspace) {
   }
   p = path7.posix.normalize(p).replace(/^\.\//, "");
   if (p === "." || p.startsWith("../") || p === ".." || path7.posix.isAbsolute(p)) return void 0;
-  if (p.includes("\0")) return void 0;
+  if (new RegExp("\\p{Cc}", "u").test(p) || p.length > MAX_TEXT) return void 0;
   return p;
 }
 function hashId(...parts) {
   return createHash3("sha256").update(parts.map((x) => String(x ?? "")).join("\n")).digest("hex").slice(0, 16);
+}
+function safeId(raw) {
+  if (!raw) return void 0;
+  return /^[\w.:/+=@-]{1,128}$/.test(raw) ? raw : hashId(raw);
 }
 var ARCH_LEVEL = { error: "error", warn: "warning", info: "info" };
 function parseAlsoIn(hint) {
@@ -92130,15 +92433,15 @@ function parseAlsoIn(hint) {
   return out;
 }
 function parseArchReport(report2) {
-  const check2 = str(report2.check) ?? "architecture";
-  const project = str(report2.project);
+  const check2 = name(str(report2.check) ?? "architecture");
+  const project = str(report2.project) && name(str(report2.project) ?? "");
   const tool = `ci-force-arq/${check2}`;
   const out = [];
   for (const f of Array.isArray(report2.findings) ? report2.findings : []) {
     if (!isObj2(f)) continue;
     const file2 = safeRelPath(str(f.file));
     const level = ARCH_LEVEL[str(f.severity) ?? ""];
-    const ruleId = str(f.code) ?? str(f.rule);
+    const ruleId = name(str(f.code) ?? str(f.rule) ?? "");
     if (!file2 || !level || !ruleId) continue;
     const hint = str(f.hint);
     const structured = Array.isArray(f.occurrences) ? f.occurrences.filter(isObj2).flatMap((o) => {
@@ -92149,7 +92452,7 @@ function parseArchReport(report2) {
     const line = int2(f.line);
     const message = cap(str(f.message) ?? ruleId);
     out.push({
-      id: str(f.fingerprint) ?? hashId(tool, project, ruleId, file2, line, message),
+      id: safeId(str(f.fingerprint)) ?? hashId(tool, project, ruleId, file2, line, message),
       tool: project ? `${tool} (${project})` : tool,
       ruleId,
       level,
@@ -92167,10 +92470,32 @@ var SARIF_LEVEL = {
   note: "info",
   none: "info"
 };
+function decodeUri(uri) {
+  try {
+    return uri === void 0 ? void 0 : decodeURIComponent(uri);
+  } catch {
+    return uri;
+  }
+}
+function sarifRuleLevels(run2) {
+  const toolObj = isObj2(run2.tool) ? run2.tool : {};
+  const extensions = Array.isArray(toolObj.extensions) ? toolObj.extensions : [];
+  const levels = /* @__PURE__ */ new Map();
+  for (const component of [toolObj.driver, ...extensions]) {
+    if (!isObj2(component) || !Array.isArray(component.rules)) continue;
+    for (const r of component.rules) {
+      const id = isObj2(r) ? str(r.id) : void 0;
+      const conf = isObj2(r) && isObj2(r.defaultConfiguration) ? r.defaultConfiguration : void 0;
+      const level = SARIF_LEVEL[str(conf?.level) ?? ""];
+      if (id && level && !levels.has(id)) levels.set(id, level);
+    }
+  }
+  return levels;
+}
 function sarifLocation(loc2, workspace) {
   const phys = isObj2(loc2) && isObj2(loc2.physicalLocation) ? loc2.physicalLocation : void 0;
   const artifact = phys && isObj2(phys.artifactLocation) ? phys.artifactLocation : void 0;
-  const p = safeRelPath(str(artifact?.uri), workspace);
+  const p = safeRelPath(decodeUri(str(artifact?.uri)), workspace);
   if (!p) return void 0;
   const region = phys && isObj2(phys.region) ? phys.region : void 0;
   return { path: p, startLine: int2(region?.startLine), endLine: int2(region?.endLine) };
@@ -92183,19 +92508,22 @@ function parseSarif(report2, workspace) {
   for (const run2 of Array.isArray(report2.runs) ? report2.runs : []) {
     if (!isObj2(run2)) continue;
     const driver = isObj2(run2.tool) && isObj2(run2.tool.driver) ? run2.tool.driver : void 0;
-    const tool = str(driver?.name) ?? "sarif";
+    const tool = name(str(driver?.name) ?? "sarif");
+    const ruleLevels = sarifRuleLevels(run2);
     for (const r of Array.isArray(run2.results) ? run2.results : []) {
       if (!isObj2(r)) continue;
       const location = Array.isArray(r.locations) ? sarifLocation(r.locations[0], workspace) : void 0;
-      const ruleId = str(r.ruleId) ?? (isObj2(r.rule) ? str(r.rule.id) : void 0);
-      if (!location || !ruleId) continue;
+      const rawRule = str(r.ruleId) ?? (isObj2(r.rule) ? str(r.rule.id) : void 0);
+      const ruleId = name(rawRule ?? "");
+      if (!location || !rawRule || !ruleId) continue;
       const message = cap((isObj2(r.message) ? str(r.message.text) : void 0) ?? ruleId);
       const related = (Array.isArray(r.relatedLocations) ? r.relatedLocations : []).map((l) => sarifLocation(l, workspace)).filter((l) => !!l).slice(0, MAX_RELATED);
+      const fp = firstValue(r.partialFingerprints) ?? firstValue(r.fingerprints);
       out.push({
-        id: firstValue(r.partialFingerprints) ?? firstValue(r.fingerprints) ?? hashId(tool, ruleId, location.path, location.startLine, message),
+        id: fp ? hashId(tool, ruleId, location.path, fp) : hashId(tool, ruleId, location.path, location.startLine, message),
         tool,
         ruleId,
-        level: SARIF_LEVEL[str(r.level) ?? "warning"] ?? "warning",
+        level: SARIF_LEVEL[str(r.level) ?? ""] ?? ruleLevels.get(rawRule) ?? "warning",
         location,
         message,
         related
@@ -92211,18 +92539,30 @@ function parseToolReport(report2, workspace) {
   if (isObj2(report2) && Array.isArray(report2.findings)) return parseArchReport(report2);
   throw new Error("unknown report format (expected SARIF 2.x or CI-force-arq JSON)");
 }
+function parseJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("invalid JSON");
+  }
+}
 async function loadToolReports(workspace, pattern) {
   const result = { findings: [], errors: [] };
-  const seen = /* @__PURE__ */ new Set();
+  const seen = /* @__PURE__ */ new Map();
   const files = [];
   for await (const f of fsGlob2(pattern, { cwd: workspace })) files.push(f);
   for (const file2 of files.sort()) {
     try {
-      const json2 = JSON.parse(await readFile2(path7.join(workspace, file2), "utf8"));
-      for (const f of parseToolReport(json2, workspace)) {
-        if (seen.has(f.id)) continue;
-        seen.add(f.id);
-        result.findings.push(f);
+      const rel = path7.relative(workspace, path7.resolve(workspace, file2));
+      const text = await readTextFile(await resolveInWorkspace(workspace, rel), MAX_REPORT_BYTES);
+      for (const f of parseToolReport(parseJson(text), workspace)) {
+        const place = `${f.ruleId}
+${f.location.path}:${f.location.startLine ?? 0}`;
+        let id = f.id;
+        for (let n = 2; seen.has(id) && seen.get(id) !== place; n++) id = `${f.id}-${n}`;
+        if (seen.has(id)) continue;
+        seen.set(id, place);
+        result.findings.push({ ...f, id });
       }
     } catch (err) {
       result.errors.push({ file: file2, error: err instanceof Error ? err.message : String(err) });
@@ -92263,19 +92603,45 @@ async function reviewPullRequest(input2) {
   const reviewMd = await fetchRepoFileAtRef(octokit, owner, repo, "REVIEW.md", pr.baseSha);
   const repoInstructions = [cfg.instructions.trim(), reviewMd?.trim() ?? ""].filter(Boolean).join("\n\n");
   const botState = await fetchBotState(octokit, pr);
-  const { text, incremental } = await fetchDiff(octokit, pr, botState.lastReviewedSha);
-  if (!text.trim()) {
-    return { kind: "skipped", reason: "no new changes since the last review" };
+  if (botState.threadsError) {
+    log(`Could not read resolved threads, counting all as open: ${botState.threadsError}`);
   }
-  let parsed = parseUnifiedDiff(text);
+  const fetched = await fetchDiff(octokit, pr, botState.lastReviewedSha);
+  const { incremental } = fetched;
+  let parsed = parseUnifiedDiff(fetched.text);
+  const touched = new Set(parsed.files.flatMap((f) => [f.path, f.previousPath ?? f.path]));
+  const openGate = await findOpenGate({
+    bot: botState,
+    cfg,
+    touched: incremental ? touched : "all",
+    readSources: (paths) => readSources(input2.workspace, paths)
+  });
+  const skip = (reason) => ({ kind: "skipped", reason, cfg, openGate });
+  const pending = new Set(incremental ? botState.state?.pending : []);
+  if (!fetched.text.trim() && pending.size === 0 && !fetched.unavailable?.length) {
+    return skip("no new changes since the last review");
+  }
+  let unavailable = fetched.unavailable ?? [];
+  let fullDiff = parsed;
   if (incremental) {
     const full = await fetchDiff(octokit, pr, null);
-    parsed = restrictToPullRequest(parsed, parseUnifiedDiff(full.text));
-    if (parsed.files.length === 0) {
-      return { kind: "skipped", reason: "new commits only bring in changes from the base branch" };
+    fullDiff = parseUnifiedDiff(full.text);
+    unavailable = (full.unavailable ?? []).filter((p) => touched.has(p));
+    const delta = restrictToPullRequest(parsed, fullDiff);
+    parsed = {
+      files: [
+        ...delta.files.filter((f) => !pending.has(f.path)),
+        ...fullDiff.files.filter((f) => pending.has(f.path))
+      ]
+    };
+    if (parsed.files.length === 0 && unavailable.length === 0) {
+      return skip("new commits only bring in changes from the base branch");
     }
   }
   const { diff, skipped } = filterDiff(parsed, cfg);
+  for (const path8 of unavailable) {
+    skipped.push({ path: path8, reason: "GitHub sent no diff (binary or too large)" });
+  }
   let reports = { findings: [], errors: [] };
   if (input2.toolReports) {
     reports = await loadToolReports(input2.workspace, input2.toolReports);
@@ -92302,7 +92668,7 @@ async function reviewPullRequest(input2) {
     `Reviewing ${diff.files.length} file(s)${incremental ? " (incremental)" : ""}, ${skipped.length} skipped, model ${cfg.model}, effort ${cfg.effort}`
   );
   if (diff.files.length === 0) {
-    return { kind: "skipped", reason: "every changed file was filtered out" };
+    return skip("every changed file was filtered out");
   }
   const result = await runReview({
     ctx,
@@ -92315,16 +92681,30 @@ async function reviewPullRequest(input2) {
     client: input2.client
   });
   log(
-    `Agent finished: status=${result.status}, ${result.findings.length} raw finding(s), ${result.usage.requests} request(s), ~$${result.estimatedCostUsd.toFixed(2)}`
+    `Agent finished: status=${result.status}, ${result.findings.length} raw finding(s), ${result.usage.requests} request(s), ${result.costKnown === false ? "unknown cost" : `~$${result.estimatedCostUsd.toFixed(2)}`}`
   );
-  const sources = await readSources(input2.workspace, result.findings);
-  const exceptions = applyExceptions(result.findings, cfg, diff, sources);
+  const sources = await readSources(
+    input2.workspace,
+    result.findings.map((f) => f.path)
+  );
+  const exceptions = applyExceptions(result.findings, cfg, fullDiff, sources);
   for (const x of exceptions.suppressed) {
     log(`Suppressed ${x.finding.path}:${x.finding.line} by exception at line ${x.directiveLine}`);
   }
   const { inline, summaryOnly, dropped } = postProcess(exceptions.kept, ctx, cfg);
   for (const d of dropped) log(`Dropped ${d.finding.path}:${d.finding.line} (${d.reason})`);
-  const gated = [...inline, ...summaryOnly].filter((f) => isGated(f, cfg));
+  const tracked = new Set(openGate.map((o) => o.commentId));
+  const untracked = dropped.filter((d) => d.existing && !d.existing.resolved && !tracked.has(d.existing.id)).map((d) => d.finding).filter((f) => isGated(f, cfg));
+  const gated = [...[...inline, ...summaryOnly].filter((f) => isGated(f, cfg)), ...untracked];
+  const state = {
+    pending: skipped.filter((s) => s.reason === TOO_LARGE).map((s) => s.path),
+    openGate: [
+      ...openGate.filter((o) => o.commentId === void 0).map((o) => o.finding),
+      ...summaryOnly.filter((f) => isGated(f, cfg)),
+      ...untracked
+    ].map(toStored)
+  };
+  const countDropped = (reason) => dropped.filter((d) => d.reason === reason).length;
   const triage = buildTriage({
     selected: toolFindings,
     verdicts: result.triage ?? [],
@@ -92333,45 +92713,20 @@ async function reviewPullRequest(input2) {
     notTriaged: toolSkipped.filter((s) => s.reason === "over max_findings").length,
     reportErrors: reports.errors
   });
-  const reviewedFiles = diff.files.length;
-  const summaryMarkdown = formatSummary({
+  const summaryArgs = {
     result,
     ctx,
     inline,
     summaryOnly,
-    reviewedFiles,
-    lang: cfg.language,
+    reviewedFiles: diff.files.length,
     exceptions,
-    triage
-  });
-  const nothingToShow = result.status === "error" && inline.length + summaryOnly.length === 0 && (result.triage ?? []).length === 0;
-  if (input2.dryRun || nothingToShow) {
-    return {
-      kind: "reviewed",
-      cfg,
-      result,
-      inline,
-      summaryOnly,
-      dropped,
-      exceptions,
-      triage,
-      gated,
-      reviewUrl: null,
-      postedInline: 0,
-      summaryMarkdown
-    };
-  }
-  const { url: url2, postedInline } = await publishReview(octokit, {
-    ctx,
-    inline,
-    summaryOnly,
-    result,
-    cfg,
-    reviewedFiles,
-    exceptions,
-    triage
-  });
-  return {
+    triage,
+    openGate,
+    repeated: countDropped(ALREADY_REPORTED),
+    overLimit: countDropped(OVER_LIMIT),
+    state
+  };
+  const reviewed = {
     kind: "reviewed",
     cfg,
     result,
@@ -92381,14 +92736,22 @@ async function reviewPullRequest(input2) {
     exceptions,
     triage,
     gated,
-    reviewUrl: url2,
-    postedInline,
-    summaryMarkdown
+    openGate,
+    summaryMarkdown: formatSummary({ ...summaryArgs, lang: cfg.language })
   };
+  const nothingToShow = result.status === "error" && inline.length + summaryOnly.length === 0 && (result.triage ?? []).length === 0;
+  if (input2.dryRun || nothingToShow) return { ...reviewed, reviewUrl: null, postedInline: 0 };
+  const { url: url2, postedInline } = await publishReview(octokit, {
+    ...summaryArgs,
+    cfg,
+    lastReview: botState.lastReview,
+    log
+  });
+  return { ...reviewed, reviewUrl: url2, postedInline };
 }
-async function readSources(workspace, findings) {
+async function readSources(workspace, paths) {
   const sources = /* @__PURE__ */ new Map();
-  for (const p of new Set(findings.map((f) => f.path))) {
+  for (const p of new Set(paths)) {
     try {
       const text = await readTextFile(await resolveInWorkspace(workspace, p));
       sources.set(p, text.split(/\r?\n/));
@@ -92401,11 +92764,11 @@ async function readSources(workspace, findings) {
 // src/main.ts
 var execFileAsync = promisify(execFile2);
 var AGENT_TIMEOUT_MS = 12 * 60 * 1e3;
-function optionalInt(name) {
-  const raw = getInput(name).trim();
+function optionalInt(name2) {
+  const raw = getInput(name2).trim();
   if (!raw) return void 0;
   const n = Number.parseInt(raw, 10);
-  if (Number.isNaN(n)) throw new Error(`Input "${name}" must be an integer, got "${raw}"`);
+  if (Number.isNaN(n)) throw new Error(`Input "${name2}" must be an integer, got "${raw}"`);
   return n;
 }
 async function checkedOutSha(workspace) {
@@ -92457,30 +92820,33 @@ async function run() {
   });
   await report(outcome);
 }
+function applyGate(cfg, found, open5) {
+  if (cfg.gate.mode === "off" || found.length + open5.length === 0) return;
+  for (const f of [...found, ...open5.map((o) => o.finding)]) {
+    warning(`[${f.rule_id ?? f.severity}] ${f.title}`, {
+      title: "review-agent",
+      file: f.path,
+      startLine: f.line
+    });
+  }
+  const msg = `${found.length + open5.length} gated finding(s): severity at or above "${cfg.gate.min_severity}", or confirmed violations of blocking rules.` + (open5.length ? ` ${open5.length} from earlier reviews: fix the commented line, resolve the conversation, or justify it with reviewee-ignore, then run again.` : "");
+  if (cfg.gate.mode === "fail") setFailed(msg);
+  else warning(msg);
+}
 async function report(outcome) {
   if (outcome.kind === "skipped") {
     notice(`review-agent skipped: ${outcome.reason}`);
     setOutput("findings_count", 0);
+    if (outcome.cfg) applyGate(outcome.cfg, [], outcome.openGate ?? []);
     return;
   }
-  const { cfg, result, inline, summaryOnly, gated, reviewUrl, triage } = outcome;
+  const { cfg, result, inline, summaryOnly, gated, openGate, reviewUrl, triage } = outcome;
   setOutput("findings_count", inline.length + summaryOnly.length);
   setOutput("review_url", reviewUrl ?? "");
   if (result.status !== "complete") {
     warning(`Review is partial: agent stopped with status "${result.status}".`);
   }
-  if (gated.length > 0 && cfg.gate.mode !== "off") {
-    for (const f of gated) {
-      warning(`[${f.rule_id ?? f.severity}] ${f.title}`, {
-        title: "review-agent",
-        file: f.path,
-        startLine: f.line
-      });
-    }
-    const msg = `${gated.length} gated finding(s): severity at or above "${cfg.gate.min_severity}", or confirmed violations of blocking rules.`;
-    if (cfg.gate.mode === "fail") setFailed(msg);
-    else warning(msg);
-  }
+  applyGate(cfg, gated, openGate);
   await summary.addHeading("Claude Review", 2).addTable([
     [
       { data: "Status", header: true },
@@ -92495,7 +92861,7 @@ async function report(outcome) {
       String(inline.length + summaryOnly.length),
       String(result.usage.requests),
       `${result.usage.inputTokens} / ${result.usage.outputTokens} / ${result.usage.cacheReadTokens}`,
-      `$${result.estimatedCostUsd.toFixed(3)}`,
+      result.costKnown === false ? "unknown" : `$${result.estimatedCostUsd.toFixed(3)}`,
       `${Math.round(result.durationMs / 1e3)}s`
     ]
   ]).addRaw(

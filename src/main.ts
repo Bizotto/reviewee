@@ -6,7 +6,9 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import * as core from "@actions/core";
 import * as github from "@actions/github";
+import type { OpenFinding } from "./gate.js";
 import { type PipelineOutcome, reviewPullRequest } from "./pipeline.js";
+import type { Config, Finding } from "./types.js";
 
 const execFileAsync = promisify(execFile);
 /** Hard stop for the agent, below a typical 15 min job timeout. */
@@ -79,14 +81,36 @@ async function run(): Promise<void> {
   await report(outcome);
 }
 
+/** Annotates gated findings and fails the check when the repository asks for it. */
+function applyGate(cfg: Config, found: Finding[], open: OpenFinding[]): void {
+  if (cfg.gate.mode === "off" || found.length + open.length === 0) return;
+  for (const f of [...found, ...open.map((o) => o.finding)]) {
+    core.warning(`[${f.rule_id ?? f.severity}] ${f.title}`, {
+      title: "review-agent",
+      file: f.path,
+      startLine: f.line,
+    });
+  }
+  const msg =
+    `${found.length + open.length} gated finding(s): severity at or above ` +
+    `"${cfg.gate.min_severity}", or confirmed violations of blocking rules.` +
+    (open.length
+      ? ` ${open.length} from earlier reviews: fix the commented line, resolve the ` +
+        "conversation, or justify it with reviewee-ignore, then run again."
+      : "");
+  if (cfg.gate.mode === "fail") core.setFailed(msg);
+  else core.warning(msg);
+}
+
 async function report(outcome: PipelineOutcome): Promise<void> {
   if (outcome.kind === "skipped") {
     core.notice(`review-agent skipped: ${outcome.reason}`);
     core.setOutput("findings_count", 0);
+    if (outcome.cfg) applyGate(outcome.cfg, [], outcome.openGate ?? []);
     return;
   }
 
-  const { cfg, result, inline, summaryOnly, gated, reviewUrl, triage } = outcome;
+  const { cfg, result, inline, summaryOnly, gated, openGate, reviewUrl, triage } = outcome;
   core.setOutput("findings_count", inline.length + summaryOnly.length);
   core.setOutput("review_url", reviewUrl ?? "");
 
@@ -94,20 +118,7 @@ async function report(outcome: PipelineOutcome): Promise<void> {
     core.warning(`Review is partial: agent stopped with status "${result.status}".`);
   }
 
-  if (gated.length > 0 && cfg.gate.mode !== "off") {
-    for (const f of gated) {
-      core.warning(`[${f.rule_id ?? f.severity}] ${f.title}`, {
-        title: "review-agent",
-        file: f.path,
-        startLine: f.line,
-      });
-    }
-    const msg =
-      `${gated.length} gated finding(s): severity at or above "${cfg.gate.min_severity}", ` +
-      "or confirmed violations of blocking rules.";
-    if (cfg.gate.mode === "fail") core.setFailed(msg);
-    else core.warning(msg);
-  }
+  applyGate(cfg, gated, openGate);
 
   await core.summary
     .addHeading("Claude Review", 2)
@@ -125,7 +136,7 @@ async function report(outcome: PipelineOutcome): Promise<void> {
         String(inline.length + summaryOnly.length),
         String(result.usage.requests),
         `${result.usage.inputTokens} / ${result.usage.outputTokens} / ${result.usage.cacheReadTokens}`,
-        `$${result.estimatedCostUsd.toFixed(3)}`,
+        result.costKnown === false ? "unknown" : `$${result.estimatedCostUsd.toFixed(3)}`,
         `${Math.round(result.durationMs / 1000)}s`,
       ],
     ])

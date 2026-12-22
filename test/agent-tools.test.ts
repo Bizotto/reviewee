@@ -144,6 +144,43 @@ describe("grep (git)", () => {
   });
 });
 
+describe.each(["git", "walker"])("grep patterns (%s)", (mode) => {
+  beforeEach(async () => {
+    await mkdir(path.join(workspace, "src", "deep"));
+    await mkdir(path.join(workspace, "app", "[id]"), { recursive: true });
+    await writeFile(path.join(workspace, "src", "deep", "b.tsx"), "const id42 = 1;\n");
+    await writeFile(path.join(workspace, "src", "c.ts"), "const id7 = 1;\n");
+    await writeFile(path.join(workspace, "app", "[id]", "page.tsx"), "const id9 = 1;\n");
+    await writeFile(path.join(workspace, "root.ts"), "const id1 = 1;\n");
+    if (mode === "git") {
+      await exec("git", ["init", "-q"], { cwd: workspace });
+      await exec("git", ["add", "-A"], { cwd: workspace });
+    }
+  });
+
+  const files = async (path_glob?: string) =>
+    (await tool("grep")({ pattern: "\\bid\\d+", path_glob }))
+      .split("\n")
+      .map((l) => l.split(":")[0])
+      .sort();
+
+  it("understands \\d and \\b", async () => {
+    expect(await files()).toEqual(["app/[id]/page.tsx", "root.ts", "src/c.ts", "src/deep/b.tsx"]);
+  });
+
+  it.each([
+    ["src/**/*.ts", ["src/c.ts"]],
+    ["src/**/*.{ts,tsx}", ["src/c.ts", "src/deep/b.tsx"]],
+    ["*.ts", ["root.ts", "src/c.ts"]],
+    ["./src/", ["src/c.ts", "src/deep/b.tsx"]],
+    ["src/c.ts", ["src/c.ts"]],
+    ["app/[id]/page.tsx", ["app/[id]/page.tsx"]],
+    ["app/[id]/*.tsx", ["app/[id]/page.tsx"]],
+  ])("path_glob %s", async (glob, expected) => {
+    expect(await files(glob)).toEqual(expected);
+  });
+});
+
 describe("get_diff", () => {
   it("lists files", async () => {
     expect(await tool("get_diff")({})).toContain("src/a.ts");

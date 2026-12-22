@@ -57,6 +57,34 @@ describe("formatSummary", () => {
     expect(s).not.toContain("Reviewed only");
   });
 
+  it("does not record the SHA of a partial review", () => {
+    for (const status of ["max_turns", "max_tokens", "context_window", "error"] as const) {
+      const s = formatSummary({
+        ...base,
+        result: resultOf({ status }),
+        ctx: ctxOf(),
+        inline: [],
+        summaryOnly: [],
+      });
+      expect(s).not.toContain("review-agent:sha=");
+    }
+  });
+
+  it("stays within GitHub's body limit and keeps the markers", () => {
+    const pending = Array.from({ length: 3000 }, (_, i) => `packages/some-package/src/f${i}.ts`);
+    const s = formatSummary({
+      ...base,
+      result: resultOf({ summary: "x".repeat(80_000) }),
+      ctx: ctxOf({ skippedFiles: pending.map((path) => ({ path, reason: "diff too large" })) }),
+      inline: [],
+      summaryOnly: [],
+      state: { pending, openGate: [] },
+    });
+    expect(s.length).toBeLessThan(65_536);
+    expect(s).toContain("review-agent:state=");
+    expect(s.endsWith(`<!-- review-agent:sha=${pr.headSha} -->`)).toBe(true);
+  });
+
   it("says no issues, and warns on partial result and incremental", () => {
     const s = formatSummary({
       ...base,
@@ -135,6 +163,26 @@ describe("publishReview", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("moves the last review's markers forward when it stays quiet", async () => {
+    const updates: Record<string, unknown>[] = [];
+    const octokit = {
+      rest: { pulls: { updateReview: async (p: Record<string, unknown>) => updates.push(p) } },
+    } as unknown as Octokit;
+    const out = await publishReview(octokit, {
+      ...args,
+      inline: [],
+      result: resultOf(),
+      cfg: cfg({ quiet_when_clean: true }),
+      lastReview: { id: 42, body: "Old text\n\n<!-- review-agent:sha=1111111 -->" },
+    });
+    expect(out.url).toBeNull();
+    expect(updates).toHaveLength(1);
+    expect(updates[0]).toMatchObject({
+      review_id: 42,
+      body: `Old text\n\n<!-- review-agent:sha=${pr.headSha} -->`,
+    });
+  });
+
   it("still posts when quiet_when_clean but the review was partial", async () => {
     const { octokit, calls } = fakeOctokit();
     const partial = {
@@ -155,7 +203,7 @@ describe("publishReview", () => {
     expect(calls).toHaveLength(2);
     expect(calls[1]?.comments).toBeUndefined();
     expect(String(calls[1]?.body)).toContain("`src/a.ts:5`");
-    expect(String(calls[1]?.body)).toContain("Findings outside the diff lines");
+    expect(String(calls[1]?.body)).toContain("Findings without an inline comment");
   });
 
   it("rethrows other errors", async () => {

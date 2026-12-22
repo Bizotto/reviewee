@@ -6,6 +6,8 @@ import { buildUserMessage, SYSTEM_PROMPT } from "./prompt.js";
 import { createTools, FindingCollector, TriageCollector } from "./tools.js";
 
 const FALLBACK_MODELS = new Set([
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
   "claude-opus-5-5",
   "claude-sonnet-5-5",
   "claude-opus-5",
@@ -25,8 +27,12 @@ export function deriveStatus(stopReason: string | null | undefined): AgentResult
     case "tool_use":
     case "pause_turn":
       return "max_turns";
+    case "model_context_window_exceeded":
+      return "context_window";
     default:
-      return "complete";
+      // schema_enforcement_failed, no stop reason, or one this version doesn't know: nothing
+      // says the review finished, so don't claim it did.
+      return "interrupted";
   }
 }
 
@@ -55,6 +61,8 @@ export function buildRequestParams(cfg: Config, userMessage: string) {
     system: SYSTEM_PROMPT,
     messages: [{ role: "user" as const, content: userMessage }],
     max_iterations: cfg.max_turns,
+    // The runner would otherwise use a message thread, where the API may skip `fallbacks`.
+    thread: false as const,
   };
   if (FALLBACK_MODELS.has(cfg.model)) {
     return {
@@ -82,6 +90,8 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
   const log = input.log ?? (() => {});
   const started = Date.now();
   let usage = emptyUsage();
+  let costUsd = 0;
+  let costKnown = true;
 
   const triage = new TriageCollector();
   const finish = (
@@ -93,7 +103,8 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
     summary,
     status,
     usage,
-    estimatedCostUsd: estimateCostUsd(cfg.model, usage).usd,
+    estimatedCostUsd: costUsd,
+    costKnown,
     durationMs: Date.now() - started,
     model: cfg.model,
     triage: triage.verdicts,
@@ -135,6 +146,10 @@ export async function runReview(input: RunReviewInput): Promise<AgentResult> {
       last = message as typeof last;
       if (!last) continue;
       usage = addUsage(usage, last.usage);
+      // Per request: the price can depend on the prompt size, and a fallback model on who served.
+      const cost = estimateCostUsd(last.model ?? cfg.model, addUsage(emptyUsage(), last.usage));
+      costUsd += cost.usd;
+      costKnown &&= cost.exact;
       const u = last.usage;
       log(
         `request #${usage.requests}: stop_reason=${last.stop_reason} in=${u?.input_tokens ?? 0} out=${u?.output_tokens ?? 0} cache_read=${u?.cache_read_input_tokens ?? 0} findings=${collector.findings.length}`,

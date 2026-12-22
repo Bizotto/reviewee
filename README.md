@@ -5,7 +5,7 @@ A GitHub Action that reviews pull requests with Claude. It reads the diff, explo
 - **Bugs, not style.** Each finding must describe a concrete failure scenario. Formatting, naming and "consider adding tests" are out of scope.
 - **Only the current diff.** It comments only on lines the PR changed and doesn't flag pre-existing issues.
 - **Never blocks merge by default.** Findings are posted as a `COMMENT` review plus warning annotations, and the check stays green unless you opt in to `gate.mode: fail`.
-- **Incremental.** New pushes are reviewed as a delta since the last reviewed commit, and comments already posted are not repeated.
+- **Incremental.** New pushes are reviewed as a delta since the last reviewed commit, and comments already posted are not repeated. A review that stops early doesn't count as reviewed: the next run covers that code again.
 - **Portuguese or English** comments (`language: pt-BR` by default).
 
 ## Usage
@@ -63,6 +63,21 @@ Outputs: `findings_count`, `review_url`.
 Optional. Put a `.review-agent.yml` in the repository; see [`.review-agent.example.yml`](.review-agent.example.yml) for every key and its default. The file is read from the PR's **base** commit, as is an optional `REVIEW.md` with free-form review guidance, so a pull request can't change its own review rules.
 
 Skip a single PR by adding the `skip-review` label.
+
+### Large pull requests
+
+Above `max_diff_lines`, the riskiest files are reviewed first and the summary says how many are left. The next run (a new push, or re-running the job) picks up the rest. When GitHub refuses to serve the whole diff (over 20,000 lines or 300 files), the action rebuilds it from the file list; files GitHub sends no diff for are listed as skipped.
+
+### Gate
+
+`gate.mode: fail` makes the check fail when there are gated findings: built-in findings at or above `gate.min_severity`, and confirmed violations of `blocking` rules. A gated finding stays open across re-runs and new pushes until one of these happens:
+
+- the commented line changes and the new code is reviewed without finding it again;
+- someone resolves the conversation on the pull request (re-run the job to update the check);
+- a [justified exception](#justified-exceptions) covers it;
+- the configuration in the base branch no longer gates it.
+
+Anyone who can resolve conversations or set the `skip-review` label can therefore clear the gate. It is a safety net for the team, not a barrier against its own members.
 
 ### Repository rules (opt-in)
 
@@ -129,7 +144,7 @@ Deterministic tools are good at objective rules and bad at context: a duplicatio
 - **Formats:** SARIF 2.1.0 (ESLint, jscpd and most analyzers) and the JSON written by CI-force-arq / Architecture Guard (`reports/architecture/<project>/<check>.json`), whose duplication hint ("Também em: ...") becomes the related locations.
 - **What gets triaged:** by default, `warning` findings in files of the reviewed diff, up to 20. Errors are the tool's own gate and stay out unless you add them to `tool_reports.triage`.
 - **Triage is advisory.** It never enters the gate: a `confirmed` verdict doesn't block and a `false_positive` doesn't unblock. If the tool fails the job on its own, that stays as it is, so make its consultative findings warnings and keep only objective rules as errors.
-- Report contents are treated as untrusted. Paths must be repo-relative and texts are capped.
+- Report contents are treated as untrusted. Reports are read inside the workspace only, paths must be repo-relative and texts are capped.
 
 ```yaml
 # .review-agent.yml
@@ -142,13 +157,15 @@ tool_reports:
 
 - Use the `pull_request` trigger. **Never use `pull_request_target`** with this action: it would run with your secrets against code from forks.
 - Workflows triggered from forks don't receive secrets, so the action detects the missing key and skips with a notice.
-- The agent's tools are read-only and confined to the workspace. Paths are resolved through symlinks, and `.git/`, `.env*`, keys and credential files are refused. The agent has no shell and no network access.
+- The agent's tools are read-only and confined to the workspace. Paths are resolved through symlinks, and `.git/`, `.env*`, private keys and well-known credential files (`credentials.json`, `.aws/credentials`, `.npmrc`, ...) are refused. That list goes by file name, so don't rely on it to protect a secret committed under another name. The agent has no shell and no network access.
 - PR content (code, description, comments) is treated as untrusted data. The worst a prompt injection can do is produce a bad review, because the agent has no tool with side effects and the number of findings is capped.
 - Comment markers used for deduplication are trusted only when authored by `github-actions[bot]`. If you pass a different `github_token` (a PAT or an App token), deduplication and incremental reviews won't recognize earlier reviews and each run reviews the full PR.
 
 ## Cost
 
-Each review is a tool-using agent loop. Token usage and estimated cost are shown in the job summary of every run. Ways to lower it: incremental reviews (on by default), `ignore` globs, `max_diff_lines`, `max_turns`, a lower `effort`, or a smaller model such as `claude-sonnet-5-5`. Measure the change against the evals before switching.
+Each review is a tool-using agent loop. Token usage and estimated cost are shown in the job summary of every run. Ways to lower it: incremental reviews (on by default), `ignore` globs, `max_diff_lines`, `max_turns`, a lower `effort`, or a smaller model such as `claude-sonnet-5-6`. Measure the change against the evals before switching.
+
+With `quiet_when_clean`, a clean review has nowhere to record the reviewed commit until the bot has posted at least one review on the pull request, so until then each push reviews the whole pull request.
 
 ## Development
 

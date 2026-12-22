@@ -8,6 +8,9 @@ const BINARY_EXTS = [
   "pdf",
 ]; // biome-ignore format: compact list
 
+/** Skip reason of files left out by max_diff_lines; a later run reviews them. */
+export const TOO_LARGE = "diff too large";
+
 export const DEFAULT_IGNORE: string[] = [
   "package-lock.json",
   "yarn.lock",
@@ -97,7 +100,7 @@ export function filterDiff(
     }
   }
   for (const f of ranked) {
-    if (!keep.has(f)) skipped.push({ path: f.path, reason: "diff too large" });
+    if (!keep.has(f)) skipped.push({ path: f.path, reason: TOO_LARGE });
   }
   return { diff: { files: kept.filter((f) => keep.has(f)) }, skipped };
 }

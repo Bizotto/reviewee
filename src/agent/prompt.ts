@@ -86,7 +86,10 @@ function renderToolFinding(f: ToolFinding): string {
   const lines = [`- id: ${f.id}`, `  ${f.tool} · ${f.ruleId} (${f.level}) at ${loc(f.location)}`];
   lines.push(`  message: ${f.message}`);
   if (f.related.length) lines.push(`  related: ${f.related.map(loc).join(", ")}`);
-  return lines.join("\n");
+  // The message is tool output: keep it on its line and inside its block.
+  return lines
+    .map((l) => l.replace(/[\r\n]+/g, " ").replace(/<(?=\/?tool_findings)/gi, "&lt;"))
+    .join("\n");
 }
 
 function renderRule(r: Rule): string {

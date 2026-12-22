@@ -16,7 +16,11 @@ describe("deriveStatus", () => {
     expect(deriveStatus("refusal")).toBe("refusal");
     expect(deriveStatus("max_tokens")).toBe("max_tokens");
     expect(deriveStatus("tool_use")).toBe("max_turns");
-    expect(deriveStatus(null)).toBe("complete");
+    expect(deriveStatus("model_context_window_exceeded")).toBe("context_window");
+    // Nothing says the review finished, so it must not count as complete.
+    for (const s of ["schema_enforcement_failed", "something_new", null, undefined]) {
+      expect(deriveStatus(s)).toBe("interrupted");
+    }
   });
 });
 
@@ -66,6 +70,7 @@ describe("buildRequestParams", () => {
         output_config: { effort: "medium" },
         cache_control: { type: "ephemeral" },
         max_iterations: 12,
+        thread: false,
         messages: [{ role: "user", content: "hi" }],
       });
     }
@@ -124,6 +129,18 @@ describe("estimateCostUsd", () => {
     expect(r.exact).toBe(true);
     expect(r.usd).toBeCloseTo(4 + 20 + 0.2 + 5, 6);
     expect(estimateCostUsd("claude-sonnet-5-5", usage).usd).toBeCloseTo(2 + 10 + 0.1 + 2.5, 6);
+  });
+
+  it("prices the 5.6 models and Haiku's long prompts", () => {
+    expect(estimateCostUsd("claude-sonnet-5-6", usage)).toEqual(
+      estimateCostUsd("claude-sonnet-5-5", usage),
+    );
+    expect(estimateCostUsd("claude-opus-5-6", usage).exact).toBe(true);
+    const short = { ...usage, inputTokens: 90_000, outputTokens: 0, cacheWriteTokens: 0 };
+    const cost = (cacheReadTokens: number) =>
+      estimateCostUsd("claude-haiku-5-5", { ...short, cacheReadTokens }).usd;
+    expect(cost(10_000)).toBeCloseTo((90_000 * 0.1 + 10_000 * 0.01) / 1e6, 9);
+    expect(cost(10_001)).toBeCloseTo((90_000 * 0.5 + 10_001 * 0.05) / 1e6, 9);
   });
 
   it("falls back to opus-5-5 prices as an estimate", () => {
